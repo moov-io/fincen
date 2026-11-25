@@ -1,5 +1,13 @@
 ## v0.5.0 (Unreleased)
 
+BREAKING CHANGES
+
+- fix(service): `/validator` and `/reformat` return `400 Bad Request` when the file is not an XML or JSON batch report, and `422 Unprocessable Entity` when the file does not pass validation. Version v0.4.0 and earlier returned `501 Not Implemented` for these errors.
+
+UPGRADE NOTES
+
+- If your HTTP client checks for status `501`, change it to check for `400` and `422`. The JSON error body (`{"error":"..."}`) does not change.
+
 IMPROVEMENTS
 
 - data: replace the bundled XSD files with the official FinCEN BSA XML 2.0 files. Add `BSA_XML_2.0.xsd`, `FinCENReferenceCodes.xsd`, the IC-ISM schemas, an XML catalog for offline validation, and checksums (#160)
