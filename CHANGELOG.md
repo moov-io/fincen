@@ -1,8 +1,8 @@
-## v0.5.0 (Unreleased)
+## v0.5.0 (Released 2026-11-30)
 
 BREAKING CHANGES
 
-- fix(service): `/validator` and `/reformat` return `400 Bad Request` when the file is not an XML or JSON batch report, and `422 Unprocessable Entity` when the file does not pass validation. Version v0.4.0 and earlier returned `501 Not Implemented` for these errors.
+- fix(service): `/validator` and `/reformat` return `400 Bad Request` when the file is not an XML or JSON batch report, and `422 Unprocessable Entity` when the file does not pass validation. Version v0.4.0 and earlier returned `501 Not Implemented` for these errors (#162)
 
 UPGRADE NOTES
 
@@ -11,6 +11,11 @@ UPGRADE NOTES
 IMPROVEMENTS
 
 - data: replace the bundled XSD files with the official FinCEN BSA XML 2.0 files. Add `BSA_XML_2.0.xsd`, `FinCENReferenceCodes.xsd`, the IC-ISM schemas, an XML catalog for offline validation, and checksums (#160)
+- docs: link the current FinCEN user guides and schema files (#163)
+
+BUILD
+
+- Update dependencies, including github.com/moov-io/base to v0.68.3 (#159)
 
 ## v0.4.0 (Released 2026-11-23)
 
