@@ -33,6 +33,10 @@ jobs:
       if: runner.os == 'Windows'
       run: choco install -y make mingw
 
+    - name: Install xmllint (Linux)
+      if: runner.os == 'Linux'
+      run: command -v xmllint || (sudo apt-get update && sudo apt-get install -y libxml2-utils)
+
     - name: Check
       run: make check
 

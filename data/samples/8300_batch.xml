@@ -1,137 +1,144 @@
-<EFilingBatchXML ActivityCount="1" TotalAmount="0" PartyCount="4"
-                     xsi:schemaLocation="www.fincen.gov/base https://www.fincen.gov/system/files/schema/base/EFL_8300XBatchSchema.xsd"
-                     xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-                     xmlns:fc2="www.fincen.gov/base">
-    <Activity SeqNum="1">
-        <Party SeqNum="3">
-            <ActivityPartyTypeCode>35</ActivityPartyTypeCode>
-            <PartyName SeqNum="4">
-                <PartyNameTypeCode>L</PartyNameTypeCode>
-                <RawPartyFullName>Transmitter Legal Name</RawPartyFullName>
-            </PartyName>
-            <Address SeqNum="5">
-                <RawCityText>McLean</RawCityText>
-                <RawCountryCodeText>US</RawCountryCodeText>
-                <RawStateCodeText>VA</RawStateCodeText>
-                <RawStreetAddress1Text>123 Street</RawStreetAddress1Text>
-                <RawZIPCode>55478</RawZIPCode>
-            </Address>
-            <PhoneNumber SeqNum="6">
-                <PhoneNumberText>7031231234</PhoneNumberText>
-            </PhoneNumber>
-            <PartyIdentification SeqNum="7">
-                <PartyIdentificationNumberText>451898562</PartyIdentificationNumberText>
-                <PartyIdentificationTypeCode>2</PartyIdentificationTypeCode>
-            </PartyIdentification>
-        </Party>
-        <Party SeqNum="10">
-            <ActivityPartyTypeCode>37</ActivityPartyTypeCode>
-            <PartyName SeqNum="11">
-                <PartyNameTypeCode>L</PartyNameTypeCode>
-                <RawPartyFullName>Transmitter contact legal name</RawPartyFullName>
-            </PartyName>
-        </Party>
-        <Party SeqNum="95">
-            <ActivityPartyTypeCode>16</ActivityPartyTypeCode>
-            <IndividualBirthDateText>19750101</IndividualBirthDateText>
-            <PartyName SeqNum="96">
-                <RawEntityIndividualLastName>Williams</RawEntityIndividualLastName>
-                <RawIndividualFirstName>John</RawIndividualFirstName>
-                <RawIndividualMiddleName>Holmes</RawIndividualMiddleName>
-            </PartyName>
-            <Address SeqNum="97">
-                <RawCityText>Rockville</RawCityText>
-                <RawCountryCodeText>US</RawCountryCodeText>
-                <RawStateCodeText>MD</RawStateCodeText>
-                <RawStreetAddress1Text>456 Street</RawStreetAddress1Text>
-                <RawZIPCode>254789841</RawZIPCode>
-            </Address>
-            <PartyIdentification SeqNum="98">
-                <PartyIdentificationNumberText>125489563</PartyIdentificationNumberText>
-                <PartyIdentificationTypeCode>1</PartyIdentificationTypeCode>
-            </PartyIdentification>
-            <PartyIdentification SeqNum="99">
-                <OtherIssuerStateText>FL</OtherIssuerStateText>
-                <PartyIdentificationNumberText>G459851234</PartyIdentificationNumberText>
-                <PartyIdentificationTypeCode>5</PartyIdentificationTypeCode>
-            </PartyIdentification>
-            <PartyOccupationBusiness SeqNum="100">
-                <OccupationBusinessText>Business description</OccupationBusinessText>
-            </PartyOccupationBusiness>
-        </Party>
-        <Party SeqNum="253">
-            <ActivityPartyTypeCode>23</ActivityPartyTypeCode>
-            <PartyTypeCode>O</PartyTypeCode>
-            <PartyName SeqNum="254">
-                <PartyNameTypeCode>L</PartyNameTypeCode>
-                <RawEntityIndividualLastName>Bob&#39;s Business</RawEntityIndividualLastName>
-            </PartyName>
-            <PartyName SeqNum="255">
-                <PartyNameTypeCode>DBA</PartyNameTypeCode>
-                <RawPartyFullName>Bobby&#39;s Business</RawPartyFullName>
-            </PartyName>
-            <Address SeqNum="256">
-                <RawCityText>Silver Spring</RawCityText>
-                <RawCountryCodeText>US</RawCountryCodeText>
-                <RawStateCodeText>MD</RawStateCodeText>
-                <RawStreetAddress1Text>789 Street</RawStreetAddress1Text>
-                <RawZIPCode>54789</RawZIPCode>
-            </Address>
-            <PartyIdentification SeqNum="257">
-                <PartyIdentificationNumberText>565898523</PartyIdentificationNumberText>
-                <PartyIdentificationTypeCode>1</PartyIdentificationTypeCode>
-            </PartyIdentification>
-            <PartyIdentification SeqNum="258">
-                <PartyIdentificationNumberText>554123985</PartyIdentificationNumberText>
-                <PartyIdentificationTypeCode>2</PartyIdentificationTypeCode>
-            </PartyIdentification>
-            <PartyIdentification SeqNum="259">
-                <OtherIssuerStateText>CA</OtherIssuerStateText>
-                <PartyIdentificationNumberText>5326547</PartyIdentificationNumberText>
-                <PartyIdentificationTypeCode>999</PartyIdentificationTypeCode>
-            </PartyIdentification>
-            <PartyOccupationBusiness SeqNum="260">
-                <OccupationBusinessText>Business description</OccupationBusinessText>
-            </PartyOccupationBusiness>
-        </Party>
-        <Party SeqNum="36">
-            <ActivityPartyTypeCode>4</ActivityPartyTypeCode>
-            <PartyName SeqNum="37">
-                <RawPartyFullName>Name of business that received cash</RawPartyFullName>
-            </PartyName>
-            <Address SeqNum="38">
-                <RawCityText>Richmond</RawCityText>
-                <RawStateCodeText>VA</RawStateCodeText>
-                <RawStreetAddress1Text>159 Street</RawStreetAddress1Text>
-                <RawZIPCode>66589</RawZIPCode>
-            </Address>
-            <PartyIdentification SeqNum="39">
-                <PartyIdentificationNumberText>565898523</PartyIdentificationNumberText>
-                <PartyIdentificationTypeCode>2</PartyIdentificationTypeCode>
-            </PartyIdentification>
-            <PartyIdentification SeqNum="40">
-                <PartyIdentificationNumberText>554123985</PartyIdentificationNumberText>
-                <PartyIdentificationTypeCode>1</PartyIdentificationTypeCode>
-            </PartyIdentification>
-            <PartyOccupationBusiness SeqNum="41">
-                <OccupationBusinessText>Business description</OccupationBusinessText>
-            </PartyOccupationBusiness>
-        </Party>
-        <Party SeqNum="88">
-            <ActivityPartyTypeCode>3</ActivityPartyTypeCode>
-            <PartyName SeqNum="89">
-                <RawIndividualTitleText>Authorizing person title</RawIndividualTitleText>
-            </PartyName>
-        </Party>
-        <FilingDateText>19801025</FilingDateText>
-        <ActivityAssociation SeqNum="200">
-            <CorrectsAmendsPriorReportIndicator>Y</CorrectsAmendsPriorReportIndicator>
-        </ActivityAssociation>
-        <CurrencyTransactionActivity SeqNum="201">
-            <TransactionDateText>19801025</TransactionDateText>
-            <CurrencyTransactionActivityDetail SeqNum="202"></CurrencyTransactionActivityDetail>
-            <CurrencyTransactionActivityDetail SeqNum="203"></CurrencyTransactionActivityDetail>
-        </CurrencyTransactionActivity>
-    </Activity>
-    <FormTypeCode>8300X</FormTypeCode>
-</EFilingBatchXML>
+<?xml version="1.0" encoding="UTF-8"?>
+<fc2:EFilingBatchXML TotalAmount="15000" PartyCount="4" ActivityCount="1"
+    xsi:schemaLocation="www.fincen.gov/base https://www.fincen.gov/system/files/schema/base/EFL_8300XBatchSchema.xsd"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xmlns:fc2="www.fincen.gov/base">
+    <fc2:FormTypeCode>8300X</fc2:FormTypeCode>
+    <fc2:Activity SeqNum="1">
+        <fc2:FilingDateText>19801025</fc2:FilingDateText>
+        <fc2:ActivityAssociation SeqNum="200">
+            <fc2:CorrectsAmendsPriorReportIndicator>Y</fc2:CorrectsAmendsPriorReportIndicator>
+        </fc2:ActivityAssociation>
+        <fc2:Party SeqNum="3">
+            <fc2:ActivityPartyTypeCode>35</fc2:ActivityPartyTypeCode>
+            <fc2:PartyName SeqNum="4">
+                <fc2:PartyNameTypeCode>L</fc2:PartyNameTypeCode>
+                <fc2:RawPartyFullName>Transmitter Legal Name</fc2:RawPartyFullName>
+            </fc2:PartyName>
+            <fc2:Address SeqNum="5">
+                <fc2:RawCityText>McLean</fc2:RawCityText>
+                <fc2:RawCountryCodeText>US</fc2:RawCountryCodeText>
+                <fc2:RawStateCodeText>VA</fc2:RawStateCodeText>
+                <fc2:RawStreetAddress1Text>123 Street</fc2:RawStreetAddress1Text>
+                <fc2:RawZIPCode>55478</fc2:RawZIPCode>
+            </fc2:Address>
+            <fc2:PhoneNumber SeqNum="6">
+                <fc2:PhoneNumberText>7031231234</fc2:PhoneNumberText>
+            </fc2:PhoneNumber>
+            <fc2:PartyIdentification SeqNum="7">
+                <fc2:PartyIdentificationNumberText>451898562</fc2:PartyIdentificationNumberText>
+                <fc2:PartyIdentificationTypeCode>2</fc2:PartyIdentificationTypeCode>
+            </fc2:PartyIdentification>
+        </fc2:Party>
+        <fc2:Party SeqNum="10">
+            <fc2:ActivityPartyTypeCode>37</fc2:ActivityPartyTypeCode>
+            <fc2:PartyName SeqNum="11">
+                <fc2:PartyNameTypeCode>L</fc2:PartyNameTypeCode>
+                <fc2:RawPartyFullName>Transmitter contact legal name</fc2:RawPartyFullName>
+            </fc2:PartyName>
+        </fc2:Party>
+        <fc2:Party SeqNum="95">
+            <fc2:ActivityPartyTypeCode>16</fc2:ActivityPartyTypeCode>
+            <fc2:IndividualBirthDateText>19750101</fc2:IndividualBirthDateText>
+            <fc2:PartyName SeqNum="96">
+                <fc2:RawEntityIndividualLastName>Williams</fc2:RawEntityIndividualLastName>
+                <fc2:RawIndividualFirstName>John</fc2:RawIndividualFirstName>
+                <fc2:RawIndividualMiddleName>Holmes</fc2:RawIndividualMiddleName>
+            </fc2:PartyName>
+            <fc2:Address SeqNum="97">
+                <fc2:RawCityText>Rockville</fc2:RawCityText>
+                <fc2:RawCountryCodeText>US</fc2:RawCountryCodeText>
+                <fc2:RawStateCodeText>MD</fc2:RawStateCodeText>
+                <fc2:RawStreetAddress1Text>456 Street</fc2:RawStreetAddress1Text>
+                <fc2:RawZIPCode>254789841</fc2:RawZIPCode>
+            </fc2:Address>
+            <fc2:PartyIdentification SeqNum="98">
+                <fc2:PartyIdentificationNumberText>125489563</fc2:PartyIdentificationNumberText>
+                <fc2:PartyIdentificationTypeCode>1</fc2:PartyIdentificationTypeCode>
+            </fc2:PartyIdentification>
+            <fc2:PartyIdentification SeqNum="99">
+                <fc2:OtherIssuerStateText>FL</fc2:OtherIssuerStateText>
+                <fc2:PartyIdentificationNumberText>G459851234</fc2:PartyIdentificationNumberText>
+                <fc2:PartyIdentificationTypeCode>5</fc2:PartyIdentificationTypeCode>
+            </fc2:PartyIdentification>
+            <fc2:PartyOccupationBusiness SeqNum="100">
+                <fc2:OccupationBusinessText>Business description</fc2:OccupationBusinessText>
+            </fc2:PartyOccupationBusiness>
+        </fc2:Party>
+        <fc2:Party SeqNum="253">
+            <fc2:ActivityPartyTypeCode>23</fc2:ActivityPartyTypeCode>
+            <fc2:PartyTypeCode>O</fc2:PartyTypeCode>
+            <fc2:PartyName SeqNum="254">
+                <fc2:PartyNameTypeCode>L</fc2:PartyNameTypeCode>
+                <fc2:RawEntityIndividualLastName>Bob's Business</fc2:RawEntityIndividualLastName>
+            </fc2:PartyName>
+            <fc2:PartyName SeqNum="255">
+                <fc2:PartyNameTypeCode>DBA</fc2:PartyNameTypeCode>
+                <fc2:RawPartyFullName>Bobby's Business</fc2:RawPartyFullName>
+            </fc2:PartyName>
+            <fc2:Address SeqNum="256">
+                <fc2:RawCityText>Silver Spring</fc2:RawCityText>
+                <fc2:RawCountryCodeText>US</fc2:RawCountryCodeText>
+                <fc2:RawStateCodeText>MD</fc2:RawStateCodeText>
+                <fc2:RawStreetAddress1Text>789 Street</fc2:RawStreetAddress1Text>
+                <fc2:RawZIPCode>54789</fc2:RawZIPCode>
+            </fc2:Address>
+            <fc2:PartyIdentification SeqNum="257">
+                <fc2:PartyIdentificationNumberText>565898523</fc2:PartyIdentificationNumberText>
+                <fc2:PartyIdentificationTypeCode>1</fc2:PartyIdentificationTypeCode>
+            </fc2:PartyIdentification>
+            <fc2:PartyIdentification SeqNum="258">
+                <fc2:PartyIdentificationNumberText>554123985</fc2:PartyIdentificationNumberText>
+                <fc2:PartyIdentificationTypeCode>2</fc2:PartyIdentificationTypeCode>
+            </fc2:PartyIdentification>
+            <fc2:PartyIdentification SeqNum="259">
+                <fc2:OtherIssuerStateText>CA</fc2:OtherIssuerStateText>
+                <fc2:PartyIdentificationNumberText>5326547</fc2:PartyIdentificationNumberText>
+                <fc2:PartyIdentificationTypeCode>999</fc2:PartyIdentificationTypeCode>
+            </fc2:PartyIdentification>
+            <fc2:PartyOccupationBusiness SeqNum="260">
+                <fc2:OccupationBusinessText>Business description</fc2:OccupationBusinessText>
+            </fc2:PartyOccupationBusiness>
+        </fc2:Party>
+        <fc2:Party SeqNum="36">
+            <fc2:ActivityPartyTypeCode>4</fc2:ActivityPartyTypeCode>
+            <fc2:PartyName SeqNum="37">
+                <fc2:RawPartyFullName>Name of business that received cash</fc2:RawPartyFullName>
+            </fc2:PartyName>
+            <fc2:Address SeqNum="38">
+                <fc2:RawCityText>Richmond</fc2:RawCityText>
+                <fc2:RawStateCodeText>VA</fc2:RawStateCodeText>
+                <fc2:RawStreetAddress1Text>159 Street</fc2:RawStreetAddress1Text>
+                <fc2:RawZIPCode>66589</fc2:RawZIPCode>
+            </fc2:Address>
+            <fc2:PartyIdentification SeqNum="39">
+                <fc2:PartyIdentificationNumberText>565898523</fc2:PartyIdentificationNumberText>
+                <fc2:PartyIdentificationTypeCode>2</fc2:PartyIdentificationTypeCode>
+            </fc2:PartyIdentification>
+            <fc2:PartyIdentification SeqNum="40">
+                <fc2:PartyIdentificationNumberText>554123985</fc2:PartyIdentificationNumberText>
+                <fc2:PartyIdentificationTypeCode>1</fc2:PartyIdentificationTypeCode>
+            </fc2:PartyIdentification>
+            <fc2:PartyOccupationBusiness SeqNum="41">
+                <fc2:OccupationBusinessText>Business description</fc2:OccupationBusinessText>
+            </fc2:PartyOccupationBusiness>
+        </fc2:Party>
+        <fc2:Party SeqNum="88">
+            <fc2:ActivityPartyTypeCode>3</fc2:ActivityPartyTypeCode>
+            <fc2:PartyName SeqNum="89">
+                <fc2:RawIndividualTitleText>Authorizing person title</fc2:RawIndividualTitleText>
+            </fc2:PartyName>
+        </fc2:Party>
+        <fc2:CurrencyTransactionActivity SeqNum="201">
+            <fc2:TotalCashInReceiveAmountText>15000</fc2:TotalCashInReceiveAmountText>
+            <fc2:TransactionDateText>19801025</fc2:TransactionDateText>
+            <fc2:CurrencyTransactionActivityDetail SeqNum="202">
+                <fc2:DetailTransactionAmountText>15000</fc2:DetailTransactionAmountText>
+                <fc2:InstrumentProductServiceTypeCode>35</fc2:InstrumentProductServiceTypeCode>
+            </fc2:CurrencyTransactionActivityDetail>
+            <fc2:CurrencyTransactionActivityDetail SeqNum="203">
+                <fc2:CurrencyTransactionActivityDetailTypeCode>1</fc2:CurrencyTransactionActivityDetailTypeCode>
+            </fc2:CurrencyTransactionActivityDetail>
+        </fc2:CurrencyTransactionActivity>
+    </fc2:Activity>
+</fc2:EFilingBatchXML>
