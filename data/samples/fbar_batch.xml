@@ -1,81 +1,81 @@
-<EFilingBatchXML ActivityCount="1" PartyCount="0" AccountCount="0" JointlyOwnedOwnerCount="0"
-                     NoFIOwnerCount="0" ConsolidatedOwnerCount="0"
-                     xsi:schemaLocation="www.fincen.gov/base https://www.fincen.gov/system/files/schema/base/EFL_FBARXBatchSchema.xsd"
-                     xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-                     xmlns:fc2="www.fincen.gov/base">
-    <Activity SeqNum="1">
-        <Party SeqNum="3">
-            <ActivityPartyTypeCode>35</ActivityPartyTypeCode>
-            <PartyName SeqNum="4">
-                <PartyNameTypeCode>L</PartyNameTypeCode>
-                <RawPartyFullName>Transmitter Legal Name</RawPartyFullName>
-            </PartyName>
-            <Address SeqNum="5">
-                <RawCityText>Vienna</RawCityText>
-                <RawCountryCodeText>US</RawCountryCodeText>
-                <RawStateCodeText>VA</RawStateCodeText>
-                <RawStreetAddress1Text>123 Address Road</RawStreetAddress1Text>
-                <RawZIPCode>22102</RawZIPCode>
-            </Address>
-            <PhoneNumber SeqNum="6">
-                <PhoneNumberText>7039991234</PhoneNumberText>
-            </PhoneNumber>
-            <PartyIdentification SeqNum="7">
-                <PartyIdentificationNumberText>547898569</PartyIdentificationNumberText>
-                <PartyIdentificationTypeCode>4</PartyIdentificationTypeCode>
-            </PartyIdentification>
-            <PartyIdentification SeqNum="8">
-                <PartyIdentificationNumberText>PTCC1234</PartyIdentificationNumberText>
-                <PartyIdentificationTypeCode>28</PartyIdentificationTypeCode>
-            </PartyIdentification>
-        </Party>
-        <Party SeqNum="9">
-            <ActivityPartyTypeCode>37</ActivityPartyTypeCode>
-            <PartyName SeqNum="10">
-                <PartyNameTypeCode>L</PartyNameTypeCode>
-                <RawPartyFullName>Transmitter Contact Name</RawPartyFullName>
-            </PartyName>
-        </Party>
-        <Party SeqNum="19">
-            <ActivityPartyTypeCode>15</ActivityPartyTypeCode>
-            <FilerFinancialInterest25ForeignAccountIndicator>N</FilerFinancialInterest25ForeignAccountIndicator>
-            <FilerTypeIndividualIndicator>Y</FilerTypeIndividualIndicator>
-            <IndividualBirthDateText>19700515</IndividualBirthDateText>
-            <SignatureAuthoritiesIndicator>N</SignatureAuthoritiesIndicator>
-            <PartyName SeqNum="20">
-                <PartyNameTypeCode>L</PartyNameTypeCode>
-                <RawEntityIndividualLastName>Johnson</RawEntityIndividualLastName>
-                <RawIndividualFirstName>John</RawIndividualFirstName>
-                <RawIndividualMiddleName>Martin</RawIndividualMiddleName>
-                <RawIndividualNameSuffixText>Sr.</RawIndividualNameSuffixText>
-            </PartyName>
-            <Address SeqNum="21">
-                <RawCityText>Detroit</RawCityText>
-                <RawCountryCodeText>US</RawCountryCodeText>
-                <RawStateCodeText>MI</RawStateCodeText>
-                <RawStreetAddress1Text>555 Rock Avenue</RawStreetAddress1Text>
-                <RawZIPCode>48127</RawZIPCode>
-            </Address>
-            <PartyIdentification SeqNum="22">
-                <PartyIdentificationNumberText>115478895</PartyIdentificationNumberText>
-                <PartyIdentificationTypeCode>1</PartyIdentificationTypeCode>
-            </PartyIdentification>
-            <PartyIdentification SeqNum="23">
-                <OtherIssuerCountryText>MX</OtherIssuerCountryText>
-                <PartyIdentificationNumberText>55881266698547</PartyIdentificationNumberText>
-                <PartyIdentificationTypeCode>9</PartyIdentificationTypeCode>
-            </PartyIdentification>
-        </Party>
-        <ApprovalOfficialSignatureDateText>19801025</ApprovalOfficialSignatureDateText>
-        <ActivityAssociation SeqNum="100">
-            <CorrectsAmendsPriorReportIndicator>Y</CorrectsAmendsPriorReportIndicator>
-        </ActivityAssociation>
-        <ForeignAccountActivity SeqNum="101">
-            <ForeignAccountHeldQuantityText>31</ForeignAccountHeldQuantityText>
-            <LateFilingReasonCode>999</LateFilingReasonCode>
-            <ReportCalendarYearText>2016</ReportCalendarYearText>
-            <SignatureAuthoritiesQuantityText>52</SignatureAuthoritiesQuantityText>
-        </ForeignAccountActivity>
-    </Activity>
-    <FormTypeCode>FBARX</FormTypeCode>
-</EFilingBatchXML>
+<?xml version="1.0" encoding="UTF-8"?>
+<fc2:EFilingBatchXML ActivityCount="1" PartyCount="0" AccountCount="0" JointlyOwnedOwnerCount="0" NoFIOwnerCount="0" ConsolidatedOwnerCount="0"
+    xsi:schemaLocation="www.fincen.gov/base https://www.fincen.gov/system/files/schema/base/EFL_FBARXBatchSchema.xsd"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xmlns:fc2="www.fincen.gov/base">
+    <fc2:FormTypeCode>FBARX</fc2:FormTypeCode>
+    <fc2:Activity SeqNum="1">
+        <fc2:ApprovalOfficialSignatureDateText>19801025</fc2:ApprovalOfficialSignatureDateText>
+        <fc2:ActivityAssociation SeqNum="100">
+            <fc2:CorrectsAmendsPriorReportIndicator>Y</fc2:CorrectsAmendsPriorReportIndicator>
+        </fc2:ActivityAssociation>
+        <fc2:Party SeqNum="3">
+            <fc2:ActivityPartyTypeCode>35</fc2:ActivityPartyTypeCode>
+            <fc2:PartyName SeqNum="4">
+                <fc2:PartyNameTypeCode>L</fc2:PartyNameTypeCode>
+                <fc2:RawPartyFullName>Transmitter Legal Name</fc2:RawPartyFullName>
+            </fc2:PartyName>
+            <fc2:Address SeqNum="5">
+                <fc2:RawCityText>Vienna</fc2:RawCityText>
+                <fc2:RawCountryCodeText>US</fc2:RawCountryCodeText>
+                <fc2:RawStateCodeText>VA</fc2:RawStateCodeText>
+                <fc2:RawStreetAddress1Text>123 Address Road</fc2:RawStreetAddress1Text>
+                <fc2:RawZIPCode>22102</fc2:RawZIPCode>
+            </fc2:Address>
+            <fc2:PhoneNumber SeqNum="6">
+                <fc2:PhoneNumberText>7039991234</fc2:PhoneNumberText>
+            </fc2:PhoneNumber>
+            <fc2:PartyIdentification SeqNum="7">
+                <fc2:PartyIdentificationNumberText>547898569</fc2:PartyIdentificationNumberText>
+                <fc2:PartyIdentificationTypeCode>4</fc2:PartyIdentificationTypeCode>
+            </fc2:PartyIdentification>
+            <fc2:PartyIdentification SeqNum="8">
+                <fc2:PartyIdentificationNumberText>PTCC1234</fc2:PartyIdentificationNumberText>
+                <fc2:PartyIdentificationTypeCode>28</fc2:PartyIdentificationTypeCode>
+            </fc2:PartyIdentification>
+        </fc2:Party>
+        <fc2:Party SeqNum="9">
+            <fc2:ActivityPartyTypeCode>37</fc2:ActivityPartyTypeCode>
+            <fc2:PartyName SeqNum="10">
+                <fc2:PartyNameTypeCode>L</fc2:PartyNameTypeCode>
+                <fc2:RawPartyFullName>Transmitter Contact Name</fc2:RawPartyFullName>
+            </fc2:PartyName>
+        </fc2:Party>
+        <fc2:Party SeqNum="19">
+            <fc2:ActivityPartyTypeCode>15</fc2:ActivityPartyTypeCode>
+            <fc2:FilerFinancialInterest25ForeignAccountIndicator>N</fc2:FilerFinancialInterest25ForeignAccountIndicator>
+            <fc2:FilerTypeIndividualIndicator>Y</fc2:FilerTypeIndividualIndicator>
+            <fc2:IndividualBirthDateText>19700515</fc2:IndividualBirthDateText>
+            <fc2:SignatureAuthoritiesIndicator>N</fc2:SignatureAuthoritiesIndicator>
+            <fc2:PartyName SeqNum="20">
+                <fc2:PartyNameTypeCode>L</fc2:PartyNameTypeCode>
+                <fc2:RawEntityIndividualLastName>Johnson</fc2:RawEntityIndividualLastName>
+                <fc2:RawIndividualFirstName>John</fc2:RawIndividualFirstName>
+                <fc2:RawIndividualMiddleName>Martin</fc2:RawIndividualMiddleName>
+                <fc2:RawIndividualNameSuffixText>Sr.</fc2:RawIndividualNameSuffixText>
+            </fc2:PartyName>
+            <fc2:Address SeqNum="21">
+                <fc2:RawCityText>Detroit</fc2:RawCityText>
+                <fc2:RawCountryCodeText>US</fc2:RawCountryCodeText>
+                <fc2:RawStateCodeText>MI</fc2:RawStateCodeText>
+                <fc2:RawStreetAddress1Text>555 Rock Avenue</fc2:RawStreetAddress1Text>
+                <fc2:RawZIPCode>48127</fc2:RawZIPCode>
+            </fc2:Address>
+            <fc2:PartyIdentification SeqNum="22">
+                <fc2:PartyIdentificationNumberText>115478895</fc2:PartyIdentificationNumberText>
+                <fc2:PartyIdentificationTypeCode>1</fc2:PartyIdentificationTypeCode>
+            </fc2:PartyIdentification>
+            <fc2:PartyIdentification SeqNum="23">
+                <fc2:OtherIssuerCountryText>MX</fc2:OtherIssuerCountryText>
+                <fc2:PartyIdentificationNumberText>55881266698547</fc2:PartyIdentificationNumberText>
+                <fc2:PartyIdentificationTypeCode>9</fc2:PartyIdentificationTypeCode>
+            </fc2:PartyIdentification>
+        </fc2:Party>
+        <fc2:ForeignAccountActivity SeqNum="101">
+            <fc2:ForeignAccountHeldQuantityText>31</fc2:ForeignAccountHeldQuantityText>
+            <fc2:LateFilingReasonCode>999</fc2:LateFilingReasonCode>
+            <fc2:ReportCalendarYearText>2016</fc2:ReportCalendarYearText>
+            <fc2:SignatureAuthoritiesQuantityText>52</fc2:SignatureAuthoritiesQuantityText>
+        </fc2:ForeignAccountActivity>
+    </fc2:Activity>
+</fc2:EFilingBatchXML>

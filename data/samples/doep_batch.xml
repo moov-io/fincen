@@ -1,98 +1,99 @@
-<EFilingBatchXML ActivityCount="1" PartyCount="2" SeqNum="1"
-                     xsi:schemaLocation="www.fincen.gov/base https://www.fincen.gov/system/files/schema/base/EFL_DOEPXBatchSchema.xsd"
-                     xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-                     xmlns:fc2="www.fincen.gov/base">
-    <Activity SeqNum="1">
-        <Party SeqNum="2">
-            <ActivityPartyTypeCode>35</ActivityPartyTypeCode>
-            <PartyName SeqNum="5">
-                <PartyNameTypeCode>L</PartyNameTypeCode>
-                <RawPartyFullName>Transmitter legal name</RawPartyFullName>
-            </PartyName>
-            <Address SeqNum="6">
-                <RawCityText>Transmitter city</RawCityText>
-                <RawCountryCodeText>US</RawCountryCodeText>
-                <RawStateCodeText>VA</RawStateCodeText>
-                <RawStreetAddress1Text>Transmitter street address</RawStreetAddress1Text>
-                <RawZIPCode>22113</RawZIPCode>
-            </Address>
-            <PhoneNumber SeqNum="7">
-                <PhoneNumberText>7217894455</PhoneNumberText>
-            </PhoneNumber>
-            <PartyIdentification SeqNum="8">
-                <PartyIdentificationNumberText>458985215</PartyIdentificationNumberText>
-                <PartyIdentificationTypeCode>2</PartyIdentificationTypeCode>
-            </PartyIdentification>
-        </Party>
-        <Party SeqNum="9">
-            <ActivityPartyTypeCode>37</ActivityPartyTypeCode>
-            <PartyName SeqNum="11">
-                <PartyNameTypeCode>L</PartyNameTypeCode>
-                <RawPartyFullName>Transmitter contact legal name</RawPartyFullName>
-            </PartyName>
-        </Party>
-        <Party SeqNum="12">
-            <ActivityPartyTypeCode>11</ActivityPartyTypeCode>
-            <PartyAsEntityOrganizationIndicator>Y</PartyAsEntityOrganizationIndicator>
-            <PartyName SeqNum="13">
-                <PartyNameTypeCode>L</PartyNameTypeCode>
-                <RawEntityIndividualLastName>Johnson Wedding Company</RawEntityIndividualLastName>
-            </PartyName>
-            <PartyName SeqNum="14">
-                <PartyNameTypeCode>DBA</PartyNameTypeCode>
-                <RawPartyFullName>JWC</RawPartyFullName>
-            </PartyName>
-            <Address SeqNum="15">
-                <RawCityText>Rockcreek</RawCityText>
-                <RawStateCodeText>NY</RawStateCodeText>
-                <RawStreetAddress1Text>987 Flint Street</RawStreetAddress1Text>
-                <RawZIPCode>21121</RawZIPCode>
-            </Address>
-            <PhoneNumber SeqNum="16">
-                <PhoneNumberExtensionText>4412</PhoneNumberExtensionText>
-                <PhoneNumberText>3659855214</PhoneNumberText>
-            </PhoneNumber>
-            <PartyIdentification SeqNum="17">
-                <PartyIdentificationNumberText>212121211</PartyIdentificationNumberText>
-                <PartyIdentificationTypeCode>2</PartyIdentificationTypeCode>
-            </PartyIdentification>
-            <PartyOccupationBusiness SeqNum="18">
-                <NAICSCode>554</NAICSCode>
-                <OccupationBusinessText>Wedding Planner</OccupationBusinessText>
-            </PartyOccupationBusiness>
-            <ElectronicAddress SeqNum="19">
-                <ElectronicAddressText>johnson@wedding.org</ElectronicAddressText>
-            </ElectronicAddress>
-        </Party>
-        <Party SeqNum="20">
-            <ActivityPartyTypeCode>45</ActivityPartyTypeCode>
-            <PrimaryRegulatorTypeCode>1</PrimaryRegulatorTypeCode>
-            <PartyName SeqNum="21">
-                <RawPartyFullName>Bank of the West</RawPartyFullName>
-            </PartyName>
-            <Address SeqNum="22">
-                <RawCityText>Cityville</RawCityText>
-                <RawStateCodeText>AZ</RawStateCodeText>
-                <RawStreetAddress1Text>555 Rolling Creek Way</RawStreetAddress1Text>
-                <RawZIPCode>554478985</RawZIPCode>
-            </Address>
-            <PartyIdentification SeqNum="23">
-                <PartyIdentificationNumberText>318181818</PartyIdentificationNumberText>
-                <PartyIdentificationTypeCode>2</PartyIdentificationTypeCode>
-            </PartyIdentification>
-            <PartyIdentification SeqNum="24">
-                <PartyIdentificationNumberText>445581258</PartyIdentificationNumberText>
-                <PartyIdentificationTypeCode>14</PartyIdentificationTypeCode>
-            </PartyIdentification>
-        </Party>
-        <FilingDateText>19801025</FilingDateText>
-        <ActivityAssociation SeqNum="25">
-            <InitialDesignationIndicator>Y</InitialDesignationIndicator>
-        </ActivityAssociation>
-        <DesignationExemptActivity SeqNum="26">
-            <ExemptBasisTypeCode>C</ExemptBasisTypeCode>
-            <ExemptEffectiveBeginDateText>20190208</ExemptEffectiveBeginDateText>
-        </DesignationExemptActivity>
-    </Activity>
-    <FormTypeCode>DOEPX</FormTypeCode>
-</EFilingBatchXML>
+<?xml version="1.0" encoding="UTF-8"?>
+<fc2:EFilingBatchXML PartyCount="2" ActivityCount="1"
+    xsi:schemaLocation="www.fincen.gov/base https://www.fincen.gov/system/files/schema/base/EFL_DOEPXBatchSchema.xsd"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xmlns:fc2="www.fincen.gov/base">
+    <fc2:FormTypeCode>DOEPX</fc2:FormTypeCode>
+    <fc2:Activity SeqNum="1">
+        <fc2:FilingDateText>19801025</fc2:FilingDateText>
+        <fc2:ActivityAssociation SeqNum="25">
+            <fc2:InitialDesignationIndicator>Y</fc2:InitialDesignationIndicator>
+        </fc2:ActivityAssociation>
+        <fc2:Party SeqNum="2">
+            <fc2:ActivityPartyTypeCode>35</fc2:ActivityPartyTypeCode>
+            <fc2:PartyName SeqNum="5">
+                <fc2:PartyNameTypeCode>L</fc2:PartyNameTypeCode>
+                <fc2:RawPartyFullName>Transmitter legal name</fc2:RawPartyFullName>
+            </fc2:PartyName>
+            <fc2:Address SeqNum="6">
+                <fc2:RawCityText>Transmitter city</fc2:RawCityText>
+                <fc2:RawCountryCodeText>US</fc2:RawCountryCodeText>
+                <fc2:RawStateCodeText>VA</fc2:RawStateCodeText>
+                <fc2:RawStreetAddress1Text>Transmitter street address</fc2:RawStreetAddress1Text>
+                <fc2:RawZIPCode>22113</fc2:RawZIPCode>
+            </fc2:Address>
+            <fc2:PhoneNumber SeqNum="7">
+                <fc2:PhoneNumberText>7217894455</fc2:PhoneNumberText>
+            </fc2:PhoneNumber>
+            <fc2:PartyIdentification SeqNum="8">
+                <fc2:PartyIdentificationNumberText>458985215</fc2:PartyIdentificationNumberText>
+                <fc2:PartyIdentificationTypeCode>2</fc2:PartyIdentificationTypeCode>
+            </fc2:PartyIdentification>
+        </fc2:Party>
+        <fc2:Party SeqNum="9">
+            <fc2:ActivityPartyTypeCode>37</fc2:ActivityPartyTypeCode>
+            <fc2:PartyName SeqNum="11">
+                <fc2:PartyNameTypeCode>L</fc2:PartyNameTypeCode>
+                <fc2:RawPartyFullName>Transmitter contact legal name</fc2:RawPartyFullName>
+            </fc2:PartyName>
+        </fc2:Party>
+        <fc2:Party SeqNum="12">
+            <fc2:ActivityPartyTypeCode>11</fc2:ActivityPartyTypeCode>
+            <fc2:PartyAsEntityOrganizationIndicator>Y</fc2:PartyAsEntityOrganizationIndicator>
+            <fc2:PartyName SeqNum="13">
+                <fc2:PartyNameTypeCode>L</fc2:PartyNameTypeCode>
+                <fc2:RawEntityIndividualLastName>Johnson Wedding Company</fc2:RawEntityIndividualLastName>
+            </fc2:PartyName>
+            <fc2:PartyName SeqNum="14">
+                <fc2:PartyNameTypeCode>DBA</fc2:PartyNameTypeCode>
+                <fc2:RawPartyFullName>JWC</fc2:RawPartyFullName>
+            </fc2:PartyName>
+            <fc2:Address SeqNum="15">
+                <fc2:RawCityText>Rockcreek</fc2:RawCityText>
+                <fc2:RawStateCodeText>NY</fc2:RawStateCodeText>
+                <fc2:RawStreetAddress1Text>987 Flint Street</fc2:RawStreetAddress1Text>
+                <fc2:RawZIPCode>21121</fc2:RawZIPCode>
+            </fc2:Address>
+            <fc2:PhoneNumber SeqNum="16">
+                <fc2:PhoneNumberExtensionText>4412</fc2:PhoneNumberExtensionText>
+                <fc2:PhoneNumberText>3659855214</fc2:PhoneNumberText>
+            </fc2:PhoneNumber>
+            <fc2:PartyIdentification SeqNum="17">
+                <fc2:PartyIdentificationNumberText>212121211</fc2:PartyIdentificationNumberText>
+                <fc2:PartyIdentificationTypeCode>2</fc2:PartyIdentificationTypeCode>
+            </fc2:PartyIdentification>
+            <fc2:PartyOccupationBusiness SeqNum="18">
+                <fc2:NAICSCode>554</fc2:NAICSCode>
+                <fc2:OccupationBusinessText>Wedding Planner</fc2:OccupationBusinessText>
+            </fc2:PartyOccupationBusiness>
+            <fc2:ElectronicAddress SeqNum="19">
+                <fc2:ElectronicAddressText>johnson@wedding.org</fc2:ElectronicAddressText>
+            </fc2:ElectronicAddress>
+        </fc2:Party>
+        <fc2:Party SeqNum="20">
+            <fc2:ActivityPartyTypeCode>45</fc2:ActivityPartyTypeCode>
+            <fc2:PrimaryRegulatorTypeCode>1</fc2:PrimaryRegulatorTypeCode>
+            <fc2:PartyName SeqNum="21">
+                <fc2:RawPartyFullName>Bank of the West</fc2:RawPartyFullName>
+            </fc2:PartyName>
+            <fc2:Address SeqNum="22">
+                <fc2:RawCityText>Cityville</fc2:RawCityText>
+                <fc2:RawStateCodeText>AZ</fc2:RawStateCodeText>
+                <fc2:RawStreetAddress1Text>555 Rolling Creek Way</fc2:RawStreetAddress1Text>
+                <fc2:RawZIPCode>554478985</fc2:RawZIPCode>
+            </fc2:Address>
+            <fc2:PartyIdentification SeqNum="23">
+                <fc2:PartyIdentificationNumberText>318181818</fc2:PartyIdentificationNumberText>
+                <fc2:PartyIdentificationTypeCode>2</fc2:PartyIdentificationTypeCode>
+            </fc2:PartyIdentification>
+            <fc2:PartyIdentification SeqNum="24">
+                <fc2:PartyIdentificationNumberText>445581258</fc2:PartyIdentificationNumberText>
+                <fc2:PartyIdentificationTypeCode>14</fc2:PartyIdentificationTypeCode>
+            </fc2:PartyIdentification>
+        </fc2:Party>
+        <fc2:DesignationExemptActivity SeqNum="26">
+            <fc2:ExemptBasisTypeCode>C</fc2:ExemptBasisTypeCode>
+            <fc2:ExemptEffectiveBeginDateText>20190208</fc2:ExemptEffectiveBeginDateText>
+        </fc2:DesignationExemptActivity>
+    </fc2:Activity>
+</fc2:EFilingBatchXML>

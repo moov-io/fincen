@@ -28,6 +28,8 @@ XML_CATALOG_FILES=data/xsd/catalog.xml \
   xmllint --nonet --noout --schema data/xsd/EFL_CTRXBatchSchema.xsd batch.xml
 ```
 
+The batch files in `data/samples` (`*_batch.xml`) validate against these schemas. The test `TestSamples_ValidateAgainstOfficialXSD` runs this check with `xmllint`. If `xmllint` is not installed, the test is skipped.
+
 The batch schemas declare `vc:minVersion="1.1"`. Processors that support only XSD 1.0, such as libxml2, ignore this attribute and can compile the schemas.
 
 The library does not use these files. `Validate()` and the HTTP `/validator` endpoint check the library's field and attribute rules only. A successful result does not mean that FinCEN would accept the file.

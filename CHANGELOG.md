@@ -1,3 +1,9 @@
+## v0.5.1 (Unreleased)
+
+IMPROVEMENTS
+
+- data: rewrite the `data/samples/*_batch.xml` files in the official format (`fc2` prefix, `FormTypeCode` first, schema element order, the root attributes of each form). Each sample validates against the official batch schema for its form. Add tests for this (#64)
+
 ## v0.5.0 (Released 2026-11-30)
 
 BREAKING CHANGES
