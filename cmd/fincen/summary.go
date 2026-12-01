@@ -7,11 +7,13 @@ package main
 import (
 	"encoding/json"
 	"encoding/xml"
+	"errors"
 	"fmt"
 	"os"
 	"strings"
 
 	"github.com/moov-io/fincen/pkg/batch"
+	"github.com/moov-io/fincen/pkg/schema"
 )
 
 func Reformat(paths []string, generate bool, newType string) ([]byte, error) {
@@ -42,15 +44,28 @@ func Reformat(paths []string, generate bool, newType string) ([]byte, error) {
 	return xml.MarshalIndent(r, "", "  ")
 }
 
-func Validate(paths []string) error {
+// Validate runs the field and attribute checks on the file. When useXSD is true,
+// it also validates the file against the official FinCEN batch schema.
+func Validate(paths []string, useXSD bool) error {
 	fmt.Fprintf(os.Stderr, "\nValidating report file...\n")
-	r, err := batch.CreateReportWithFile(paths[0])
+	raw, err := os.ReadFile(paths[0])
+	if err != nil {
+		return fmt.Errorf("opening file %s: %w", paths[0], err)
+	}
+
+	r, err := batch.CreateReportWithBuffer(raw)
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "Failed to create report from file: %v\n", err)
+		return fmt.Errorf("unable to parse file: %w", err)
+	}
+
+	err = r.Validate()
+	if !useXSD {
 		return err
 	}
 
-	return r.Validate()
+	fmt.Fprintf(os.Stderr, "Validating against the official FinCEN batch schema...\n")
+	return errors.Join(err, schema.Validate(raw))
 }
 
 func Summary(paths []string) error {

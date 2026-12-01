@@ -32,7 +32,9 @@ The batch files in `data/samples` (`*_batch.xml`) validate against these schemas
 
 The batch schemas declare `vc:minVersion="1.1"`. Processors that support only XSD 1.0, such as libxml2, ignore this attribute and can compile the schemas.
 
-The library does not use these files. `Validate()` and the HTTP `/validator` endpoint check the library's field and attribute rules only. A successful result does not mean that FinCEN would accept the file.
+The default `Validate()` method, the HTTP `/validator` endpoint, and `fincen validate` do not use these files. They check the library's field and attribute rules only. A successful result does not mean that FinCEN would accept the file.
+
+The optional package `github.com/moov-io/fincen/pkg/schema`, `/validator` with `xsd=true`, and `fincen validate -xsd` validate a batch file against these files. `embed.go` in this directory bundles the files with the module, so these checks do not use the network or `xmllint`. A file that passes schema validation can still be rejected by FinCEN, because the BSA E-Filing System also applies business rules.
 
 ## Update the schemas
 

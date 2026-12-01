@@ -43,6 +43,10 @@ paths:
                   type: boolean
                   description: Disable to validate attributes
                   default: false
+                xsd:
+                  type: boolean
+                  description: Also validate the XML batch file against the official FinCEN batch schema for its form type. A successful result does not mean that FinCEN will accept the file.
+                  default: false
                 input:
                   type: string
                   description: xml report form
@@ -89,13 +93,13 @@ paths:
               schema:
                 $ref: '#/components/schemas/Success'
         '400':
-          description: The request is not valid multipart/form-data, the input field is missing, or the input is not an XML or JSON batch report.
+          description: The request is not valid multipart/form-data, the input field is missing, or the input is not an XML or JSON batch report. With xsd=true, the input is a JSON file or an acknowledgement file.
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
         '422':
-          description: The input was read, but the report does not pass validation.
+          description: The input was read, but the report does not pass validation. With xsd=true, xsd_errors shows each schema error.
           content:
             application/json:
               schema:
@@ -236,6 +240,19 @@ components:
     Error:
       properties:
         error:
+          type: string
+        xsd_errors:
+          type: array
+          description: The official schema errors. Only when xsd=true and the file does not pass schema validation.
+          items:
+            $ref: '#/components/schemas/XSDIssue'
+    XSDIssue:
+      properties:
+        line:
+          type: integer
+        path:
+          type: string
+        message:
           type: string
     Success:
       properties:

@@ -5,6 +5,7 @@
 package main
 
 import (
+	"os"
 	"os/exec"
 	"path/filepath"
 	"runtime"
@@ -45,4 +46,22 @@ func TestReformatCLIRedirectIsXML(t *testing.T) {
 	require.Contains(t, stderr.String(), "Formatting report file")
 	require.True(t, strings.HasPrefix(strings.TrimSpace(stdout.String()), "<"))
 	require.NotContains(t, stdout.String(), "Formatting report file")
+}
+
+func TestValidateXSD(t *testing.T) {
+	sample := filepath.Join("..", "..", "data", "samples", "sar_batch.xml")
+	require.NoError(t, Validate([]string{sample}, false))
+	require.NoError(t, Validate([]string{sample}, true))
+
+	raw, err := os.ReadFile(sample)
+	require.NoError(t, err)
+	bad := filepath.Join(t.TempDir(), "sar_batch.xml")
+	require.NoError(t, os.WriteFile(bad, []byte(strings.Replace(string(raw), ` ActivityAttachmentCount="0"`, "", 1)), 0600))
+
+	// The default validation does not check the schema.
+	require.NoError(t, Validate([]string{bad}, false))
+
+	err = Validate([]string{bad}, true)
+	require.ErrorContains(t, err, "official schema validation failed")
+	require.ErrorContains(t, err, "ActivityAttachmentCount")
 }

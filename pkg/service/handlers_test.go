@@ -131,3 +131,45 @@ func TestValidatorRejectsNonMultipart(t *testing.T) {
 
 	require.Equal(t, http.StatusBadRequest, rec.Code)
 }
+
+func TestValidatorXSD(t *testing.T) {
+	valid := readSample(t, "sar_batch.xml")
+	noPrefix := bytes.ReplaceAll(valid, []byte("fc2:"), nil)
+	noAttachmentCount := bytes.Replace(valid, []byte(` ActivityAttachmentCount="0"`), nil, 1)
+	ack := readSample(t, "sar_acknowledgement.xml")
+	xsdOn := map[string]string{XSD: "true"}
+
+	cases := []struct {
+		name   string
+		fields map[string]string
+		input  []byte
+		code   int
+		body   string
+	}{
+		{"valid", xsdOn, valid, http.StatusOK, `"status":"valid file"`},
+		{"no prefix, default", nil, noPrefix, http.StatusOK, `"status":"valid file"`},
+		{"no prefix", xsdOn, noPrefix, http.StatusUnprocessableEntity, `"xsd_errors":[{"line":2,"path":"/EFilingBatchXML"`},
+		{"no attachment count, default", nil, noAttachmentCount, http.StatusOK, `"status":"valid file"`},
+		{"no attachment count", xsdOn, noAttachmentCount, http.StatusUnprocessableEntity, "ActivityAttachmentCount"},
+		{"xsd=false", map[string]string{XSD: "false"}, noPrefix, http.StatusOK, `"status":"valid file"`},
+		{"acknowledgement", xsdOn, ack, http.StatusBadRequest, "acknowledgement"},
+	}
+
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			rec := postMultipart(t, "/validator", tc.fields, tc.input)
+			require.Equal(t, tc.code, rec.Code, rec.Body.String())
+			require.Contains(t, rec.Body.String(), tc.body)
+			if tc.code == http.StatusOK {
+				require.NotContains(t, rec.Body.String(), "xsd_errors")
+			}
+		})
+	}
+}
+
+func TestValidatorXSDQueryParameter(t *testing.T) {
+	noPrefix := bytes.ReplaceAll(readSample(t, "ctr_batch.xml"), []byte("fc2:"), nil)
+	rec := postMultipart(t, "/validator?xsd=true", nil, noPrefix)
+	require.Equal(t, http.StatusUnprocessableEntity, rec.Code, rec.Body.String())
+	require.Contains(t, rec.Body.String(), "xsd_errors")
+}

@@ -42,7 +42,8 @@ func main() {
 
 	validateCommand := flag.NewFlagSet(validateCmd, flag.ExitOnError)
 	validateCommand.Usage = func() {
-		fmt.Fprintf(os.Stdout, "Validate financial report form.\n\nUsage:\n  %s %s <file> \n\n", programName, validateCmd)
+		fmt.Fprintf(os.Stdout, "Validate financial report form.\n\nUsage:\n  %s %s [flags] <file> \n\n", programName, validateCmd)
+		fmt.Fprintf(os.Stdout, "Flags: \n")
 		validateCommand.PrintDefaults()
 		fmt.Fprintf(os.Stdout, "\n")
 	}
@@ -54,6 +55,8 @@ func main() {
 		reformatCommand.PrintDefaults()
 		fmt.Fprintf(os.Stdout, "\n")
 	}
+
+	validateXSD := validateCommand.Bool("xsd", false, "also validate an XML batch file against the official FinCEN batch schema")
 
 	generateAttrs := reformatCommand.Bool("generate-attrs", false, "specify to regenerate attributes")
 	formatType := reformatCommand.String("format", "xml", "specify format type (xml or json)")
@@ -97,12 +100,17 @@ func main() {
 
 		validateCommand.Parse(inputArgs)
 
-		err := Validate(validateCommand.Args())
+		if validateCommand.NArg() == 0 {
+			validateCommand.Usage()
+			os.Exit(1)
+		}
+
+		err := Validate(validateCommand.Args(), *validateXSD)
 		if err != nil {
 			fmt.Fprintf(os.Stderr, "Error validating file: %s\n", err)
 			os.Exit(1)
 		} else {
-			fmt.Fprintf(os.Stdout, "Valid report file: %s\n", inputArgs[0])
+			fmt.Fprintf(os.Stdout, "Valid report file: %s\n", validateCommand.Arg(0))
 		}
 
 	case reformatCmd:

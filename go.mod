@@ -3,6 +3,7 @@ module github.com/moov-io/fincen
 go 1.26.0
 
 require (
+	github.com/cB-Sigma/xsd v1.0.0
 	github.com/google/uuid v1.6.0
 	github.com/gorilla/mux v1.8.1
 	github.com/moov-io/base v0.68.3
