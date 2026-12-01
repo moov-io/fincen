@@ -4,17 +4,20 @@ import (
 	"bytes"
 	"encoding/json"
 	"encoding/xml"
+	"errors"
 	"io"
 	"net/http"
 	"strconv"
 
 	"github.com/gorilla/mux"
 	batch "github.com/moov-io/fincen/pkg/batch"
+	"github.com/moov-io/fincen/pkg/schema"
 )
 
 const (
 	DisableValidateAttrs = "disable_attrs"
 	GenerateAttrs        = "generate_attrs"
+	XSD                  = "xsd"
 	Format               = "format"
 	JsonFormat           = "json"
 	XmlFormat            = "xml"
@@ -25,6 +28,9 @@ type Response struct {
 	Message string
 	Format  string
 	Report  *batch.EFilingBatchXML
+
+	// XSDErrors holds the official schema errors when xsd=true and the file does not pass.
+	XSDErrors schema.Errors
 }
 
 // configure handlers
@@ -61,9 +67,23 @@ func validator(w http.ResponseWriter, r *http.Request) {
 	}
 
 	err = reportXml.Validate(args...)
+
+	// Official schema validation is optional. Send xsd=true to use it.
+	var xsdErrors schema.Errors
+	if getFormBoolValue(r, XSD) {
+		xerr := schema.Validate(buf)
+		if errors.Is(xerr, schema.ErrNotXML) || errors.Is(xerr, schema.ErrAcknowledgement) {
+			// Schema validation does not apply to this input.
+			write(w, Response{Code: http.StatusBadRequest, Message: xerr.Error()})
+			return
+		}
+		errors.As(xerr, &xsdErrors)
+		err = errors.Join(err, xerr)
+	}
+
 	if err != nil {
 		// The report was read, but it does not pass validation.
-		write(w, Response{Code: http.StatusUnprocessableEntity, Message: err.Error()})
+		write(w, Response{Code: http.StatusUnprocessableEntity, Message: err.Error(), XSDErrors: xsdErrors})
 		return
 	}
 
@@ -125,9 +145,13 @@ func write(w http.ResponseWriter, response Response) {
 			"status": response.Message,
 		})
 	} else {
-		json.NewEncoder(w).Encode(map[string]interface{}{
+		body := map[string]interface{}{
 			"error": response.Message,
-		})
+		}
+		if len(response.XSDErrors) > 0 {
+			body["xsd_errors"] = response.XSDErrors
+		}
+		json.NewEncoder(w).Encode(body)
 	}
 }
 

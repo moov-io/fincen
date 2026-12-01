@@ -1,4 +1,8 @@
-## v0.5.1 (Unreleased)
+## v0.6.0 (Unreleased)
+
+ADDITIONS
+
+- feat: add optional validation against the official FinCEN batch schemas. Use the new package `pkg/schema` in Go, `fincen validate -xsd` on the command line, or `xsd=true` on the HTTP `/validator` endpoint. The schema files in `data/xsd` are bundled with the module, so validation does not use the network or `xmllint`. The default `Validate()`, `/validator`, and `fincen validate` do not change (#166)
 
 IMPROVEMENTS
 

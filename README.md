@@ -103,6 +103,23 @@ The same command works with the `sar_batch.xml`, `doep_batch.xml`, `fbar_batch.x
 
 Reformat the file with generated attributes. Attributes are regenerated only when you send `generate_attrs=true`. You can also send `format=json` for JSON output. `/validator` accepts `disable_attrs=true` to skip attribute checks.
 
+Send `xsd=true` to `/validator` to also validate the file against the official FinCEN batch schema for its form type. The schema files are bundled with the server, so this check does not use the network. Schema validation is off by default. It applies to XML batch files only, not to JSON files or acknowledgement files.
+
+```
+curl -F "input=@./data/samples/ctr_batch.xml" -F "xsd=true" http://localhost:8206/validator
+```
+```
+{"status":"valid file"}
+```
+
+When the file does not pass schema validation, the response has an `xsd_errors` list:
+
+```
+{"error":"official schema validation failed: line 2: /fc2:EFilingBatchXML: required attribute PartyCount is missing","xsd_errors":[{"line":2,"path":"/fc2:EFilingBatchXML","message":"required attribute PartyCount is missing"}]}
+```
+
+A `valid file` response, with or without `xsd=true`, does not mean that FinCEN will accept the file. The BSA E-Filing System also applies business rules that this server does not check.
+
 ```
 curl -F "input=@./data/samples/ctr_batch.xml" -F "generate_attrs=true" http://localhost:8206/reformat
 ```
@@ -118,8 +135,8 @@ The `/validator` and `/reformat` endpoints return these HTTP status codes:
 | Status | Meaning |
 |--------|---------|
 | `200` | The file is valid (`/validator`), or the reformatted report is in the response body (`/reformat`). |
-| `400` | The request is not `multipart/form-data`, the `input` field is missing, or the file is not an XML or JSON batch report. |
-| `422` | The file was read, but it does not pass validation. The `error` field shows the problem, for example `{"error":"The TotalAmount has invalid value"}`. |
+| `400` | The request is not `multipart/form-data`, the `input` field is missing, or the file is not an XML or JSON batch report. With `xsd=true`, the file is a JSON file or an acknowledgement file. |
+| `422` | The file was read, but it does not pass validation. The `error` field shows the problem, for example `{"error":"The TotalAmount has invalid value"}`. With `xsd=true`, the `xsd_errors` field shows each schema error. |
 
 Version v0.4.0 and earlier returned `501` for files that could not be read and for files that did not pass validation.
 
@@ -186,7 +203,16 @@ Create a batch with `batch.NewReport` and a form constant:
 | `fincen.Form8300` | 8300X (Cash Payments Over $10,000) |
 | `fincen.ReportSubmission` | SUBMISSION (acknowledgement) |
 
-Generate attributes, then generate sequence numbers, then validate. `Validate()` fails when counts are stale. `Validate()` checks the library's field and attribute rules only. It does not validate a document against the bundled official FinCEN XSD files in [`data/xsd`](data/xsd/README.md). A successful `Validate()` result (or an HTTP `/validator` response of `valid file`) does not mean that FinCEN would accept the file.
+Generate attributes, then generate sequence numbers, then validate. `Validate()` fails when counts are stale. `Validate()` checks the library's field and attribute rules only. It does not validate a document against the official FinCEN XSD files in [`data/xsd`](data/xsd/README.md). A successful `Validate()` result (or an HTTP `/validator` response of `valid file`) does not mean that FinCEN would accept the file.
+
+To also validate an XML batch file against the official FinCEN batch schema for its form type, use the optional package [`github.com/moov-io/fincen/pkg/schema`](https://pkg.go.dev/github.com/moov-io/fincen/pkg/schema). The schema files are bundled with the module, so this check does not use the network. A file that passes both checks can still be rejected by FinCEN, because the BSA E-Filing System also applies business rules.
+
+```go
+if err := schema.Validate(xmlBytes); err != nil {
+    // err is a schema.Errors value with one schema.Issue (line, path, message) for each problem.
+    log.Fatal(err)
+}
+```
 
 A complete CTR example is in [`examples/currency_transaction_write`](examples/currency_transaction_write). Run examples from the repository root:
 
@@ -256,6 +282,10 @@ Available commands:
   validate: validate financial report form
   reformat: reformat financial report form
 
+Validate flags:
+  -xsd
+        also validate an XML batch file against the official FinCEN batch schema
+
 Reformat flags:
   -generate-attrs
         regenerate batch attributes
@@ -265,6 +295,7 @@ Reformat flags:
 
 ```
 ./bin/fincen validate data/samples/ctr_batch.xml
+./bin/fincen validate -xsd data/samples/ctr_batch.xml
 ./bin/fincen reformat -generate-attrs data/samples/ctr_batch.xml
 ```
 
