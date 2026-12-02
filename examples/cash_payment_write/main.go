@@ -14,6 +14,18 @@ import (
 )
 
 func main() {
+	r := newReport()
+
+	fmt.Println("Validating batch report:", r.Validate())
+
+	buf, _ := xml.MarshalIndent(r, "", "  ")
+
+	fmt.Println("\nXML Body:")
+	fmt.Println(string(buf))
+}
+
+// newReport builds the example batch report.
+func newReport() *batch.EFilingBatchXML {
 
 	party1 := &PartyType{}
 	party1.ActivityPartyTypeCode = ValidateActivityPartyCodeType("35")
@@ -171,6 +183,9 @@ func main() {
 		},
 	}
 	act.FilingDateText = "19801025"
+	act.ActivityAssociation = &ActivityAssociationType{
+		InitialReportIndicator: Ptr(ValidateIndicatorNullType("Y")),
+	}
 	fmt.Println("Validating activity:", act.Validate())
 
 	r := batch.NewReport(Form8300)
@@ -180,10 +195,5 @@ func main() {
 	r.GenerateAttrs()
 	r.GenerateSeqNumbers()
 
-	fmt.Println("Validating batch report:", r.Validate())
-
-	buf, _ := xml.MarshalIndent(r, "", "  ")
-
-	fmt.Println("\nXML Body:")
-	fmt.Println(string(buf))
+	return r
 }

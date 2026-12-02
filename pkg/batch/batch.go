@@ -185,7 +185,7 @@ type EFilingBatchMarshal struct {
 	XMLName                 xml.Name              `xml:"EFilingBatchXML"`
 	SeqNum                  fincen.SeqNumber      `xml:"SeqNum,attr,omitempty" json:",omitempty"`
 	StatusCode              string                `xml:"StatusCode,attr,omitempty" json:",omitempty"`
-	TotalAmount             prettyFloat           `xml:"TotalAmount,attr" json:",omitempty"`
+	TotalAmount             *prettyFloat          `xml:"TotalAmount,attr,omitempty" json:",omitempty"`
 	PartyCount              int64                 `xml:"PartyCount,attr,omitempty" json:",omitempty"`
 	ActivityCount           int64                 `xml:"ActivityCount,attr,omitempty" json:",omitempty"`
 	AccountCount            int64                 `xml:"AccountCount,attr,omitempty" json:",omitempty"`
@@ -234,11 +234,12 @@ func SchemaLocation(formType string) string {
 
 func (r EFilingBatchXML) MarshalXML(e *xml.Encoder, start xml.StartElement) error {
 
+	totalAmount := prettyFloat(r.TotalAmount)
 	dummy := EFilingBatchMarshal{
 		XMLName:                 r.XMLName,
 		SeqNum:                  r.SeqNum,
 		StatusCode:              r.StatusCode,
-		TotalAmount:             prettyFloat(r.TotalAmount),
+		TotalAmount:             &totalAmount,
 		PartyCount:              r.PartyCount,
 		ActivityCount:           r.ActivityCount,
 		AccountCount:            r.AccountCount,
@@ -299,18 +300,77 @@ func (r EFilingBatchXML) MarshalXML(e *xml.Encoder, start xml.StartElement) erro
 		}
 	}
 
-	if r.FormTypeCode == fincen.Report111 {
-		// The SARX schema requires these attributes even when the value is 0.
-		// The omitempty tag would drop a zero value, so emit them explicitly.
+	if names, ok := rootAttrNames[r.FormTypeCode]; ok {
+		// Each batch schema allows a different set of count attributes on the
+		// root element, and all of them are required, also when the value is 0.
+		// Write only the attributes of the schema for this form type.
+		dummy.TotalAmount = nil
+		dummy.PartyCount = 0
+		dummy.ActivityCount = 0
+		dummy.AccountCount = 0
 		dummy.ActivityAttachmentCount = 0
 		dummy.AttachmentCount = 0
-		dummy.Attrs = append(dummy.Attrs,
-			xml.Attr{Name: xml.Name{Local: "ActivityAttachmentCount"}, Value: strconv.FormatInt(r.ActivityAttachmentCount, 10)},
-			xml.Attr{Name: xml.Name{Local: "AttachmentCount"}, Value: strconv.FormatInt(r.AttachmentCount, 10)},
-		)
+		dummy.JointlyOwnedOwnerCount = 0
+		dummy.NoFIOwnerCount = 0
+		dummy.ConsolidatedOwnerCount = 0
+
+		attrs := make([]xml.Attr, 0, len(names)+len(dummy.Attrs))
+		for _, name := range names {
+			attrs = append(attrs, xml.Attr{Name: xml.Name{Local: name}, Value: r.rootAttrValue(name)})
+		}
+		for _, attr := range dummy.Attrs {
+			if !isRootCountAttr(attr.Name.Local) {
+				attrs = append(attrs, attr)
+			}
+		}
+		dummy.Attrs = attrs
 	}
 
 	return e.EncodeElement(&dummy, start)
+}
+
+// rootAttrNames lists the attributes that the official batch schema of each
+// form type requires on the EFilingBatchXML element, in schema order.
+// The schemas do not allow other count attributes.
+var rootAttrNames = map[string][]string{
+	fincen.Form8300:  {"TotalAmount", "PartyCount", "ActivityCount"},
+	fincen.Report110: {"PartyCount", "ActivityCount"},
+	fincen.Report111: {"TotalAmount", "PartyCount", "ActivityCount", "ActivityAttachmentCount", "AttachmentCount"},
+	fincen.Report112: {"TotalAmount", "PartyCount", "ActivityCount"},
+	fincen.Report114: {"ActivityCount", "PartyCount", "AccountCount", "JointlyOwnedOwnerCount", "NoFIOwnerCount", "ConsolidatedOwnerCount"},
+}
+
+func isRootCountAttr(name string) bool {
+	switch name {
+	case "TotalAmount", "PartyCount", "ActivityCount", "AccountCount", "ActivityAttachmentCount",
+		"AttachmentCount", "JointlyOwnedOwnerCount", "NoFIOwnerCount", "ConsolidatedOwnerCount":
+		return true
+	}
+	return false
+}
+
+func (r EFilingBatchXML) rootAttrValue(name string) string {
+	switch name {
+	case "TotalAmount":
+		return fmt.Sprintf("%.0f", r.TotalAmount)
+	case "PartyCount":
+		return strconv.FormatInt(r.PartyCount, 10)
+	case "ActivityCount":
+		return strconv.FormatInt(r.ActivityCount, 10)
+	case "AccountCount":
+		return strconv.FormatInt(r.AccountCount, 10)
+	case "ActivityAttachmentCount":
+		return strconv.FormatInt(r.ActivityAttachmentCount, 10)
+	case "AttachmentCount":
+		return strconv.FormatInt(r.AttachmentCount, 10)
+	case "JointlyOwnedOwnerCount":
+		return strconv.FormatInt(r.JointlyOwnedOwnerCount, 10)
+	case "NoFIOwnerCount":
+		return strconv.FormatInt(r.NoFIOwnerCount, 10)
+	case "ConsolidatedOwnerCount":
+		return strconv.FormatInt(r.ConsolidatedOwnerCount, 10)
+	}
+	return ""
 }
 
 func (r *EFilingBatchXML) AppendActivity(act fincen.ElementActivity) error {
@@ -371,37 +431,55 @@ func (r EFilingBatchXML) generateAttrs() batchAttr {
 			s.PartyCount += activity.PartyCount("33")
 
 		case fincen.Report114:
-			// The total count of <Party> elements where the <ActivityPartyTypeCode> element is equal to “41”
-			s.PartyCount += activity.PartyCount("41")
-
-			// AccountCount. The total count of all <Account> elements recorded in the batch file.
-			if elm, ok := activity.(*financial_accounts.ActivityType); ok {
-				s.AccountCount = int64(len(elm.Account))
+			// In FBARX files, the parties with type codes 41 to 44 are children
+			// of <Account>, not of <Activity>.
+			elm, ok := activity.(*financial_accounts.ActivityType)
+			if !ok || elm == nil {
+				continue
 			}
 
-			// The total count of <Party> elements where the <ActivityPartyTypeCode>
-			// element is equal to “42”
-			s.JointlyOwnedOwnerCount += activity.PartyCount("42")
+			// AccountCount. The total count of all <Account> elements recorded in the batch file.
+			s.AccountCount += int64(len(elm.Account))
 
-			// The total count of <Party> elements where the <ActivityPartyTypeCode> element is
-			// equal to “43”
-			s.NoFIOwnerCount += activity.PartyCount("43")
-
-			// The total count of <Party> elements where the <ActivityPartyTypeCode>
-			// equal to “44”
-			s.NoFIOwnerCount += activity.PartyCount("44")
+			for _, account := range elm.Account {
+				if account == nil {
+					continue
+				}
+				for _, party := range account.Party {
+					if party == nil {
+						continue
+					}
+					switch party.ActivityPartyTypeCode {
+					case "41":
+						// PartyCount. The total count of <Party> elements where the
+						// <ActivityPartyTypeCode> element is equal to “41”
+						// (Financial institution where account is held)
+						s.PartyCount++
+					case "42":
+						// The total count of <Party> elements where the <ActivityPartyTypeCode>
+						// element is equal to “42” (Principal joint owner)
+						s.JointlyOwnedOwnerCount++
+					case "43":
+						// The total count of <Party> elements where the <ActivityPartyTypeCode>
+						// element is equal to “43” (No financial interest account owner)
+						s.NoFIOwnerCount++
+					case "44":
+						// The total count of <Party> elements where the <ActivityPartyTypeCode>
+						// element is equal to “44” (Consolidated report account owner)
+						s.ConsolidatedOwnerCount++
+					}
+				}
+			}
 		}
 
 	}
 
 	// Keep caller-supplied attrs that are not derived from Activity contents.
-	// Do not copy ActivityCount, TotalAmount, PartyCount, JointlyOwnedOwnerCount,
-	// or NoFIOwnerCount back over the values computed above. Doing so made
-	// validateAttrs a no-op for those fields and left GenerateAttrs unable
-	// to fill them.
+	// Do not copy the counts computed above back over the computed values.
+	// Doing so made validateAttrs a no-op for those fields and left
+	// GenerateAttrs unable to fill them.
 	s.ActivityAttachmentCount = r.ActivityAttachmentCount
 	s.AttachmentCount = r.AttachmentCount
-	s.ConsolidatedOwnerCount = r.ConsolidatedOwnerCount
 
 	return s
 }
@@ -413,6 +491,7 @@ func (r *EFilingBatchXML) GenerateAttrs() error {
 	r.ActivityCount = s.ActivityCount
 	r.TotalAmount = s.TotalAmount
 	r.PartyCount = s.PartyCount
+	r.AccountCount = s.AccountCount
 	r.ActivityAttachmentCount = s.ActivityAttachmentCount
 	r.AttachmentCount = s.AttachmentCount
 	r.JointlyOwnedOwnerCount = s.JointlyOwnedOwnerCount

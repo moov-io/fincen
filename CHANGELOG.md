@@ -7,6 +7,16 @@ ADDITIONS
 IMPROVEMENTS
 
 - data: rewrite the `data/samples/*_batch.xml` files in the official format (`fc2` prefix, `FormTypeCode` first, schema element order, the root attributes of each form). Each sample validates against the official batch schema for its form. Add tests for this (#64)
+- examples: the `examples/*_write` programs write files that pass the official schema validation. The Form 8300 example adds `ActivityAssociation`, and the SAR example adds `ActivityNarrativeInformation`. Tests validate the output of each program (#64)
+
+FIXES
+
+- fix(batch): write only the root attributes that the official batch schema of the form allows, and write all of them, also when the value is 0. DOEP and FBAR files do not have `TotalAmount`. FBAR files have `PartyCount`, `AccountCount`, `JointlyOwnedOwnerCount`, `NoFIOwnerCount`, and `ConsolidatedOwnerCount` (#64)
+- fix(batch): count the FBAR parties in each `Account` element. `PartyCount` counts type 41, `JointlyOwnedOwnerCount` counts type 42, `NoFIOwnerCount` counts type 43, and `ConsolidatedOwnerCount` counts type 44. `AccountCount` counts the accounts of all activities, and `GenerateAttrs()` sets it (#64)
+
+UPGRADE NOTES
+
+- `Validate()` on an FBAR batch now compares `PartyCount`, `AccountCount`, `JointlyOwnedOwnerCount`, `NoFIOwnerCount`, and `ConsolidatedOwnerCount` with the parties and accounts in the file, as the FinCEN user guide tells. If you set these values yourself, call `GenerateAttrs()` before you write the file.
 
 ## v0.5.0 (Released 2026-11-30)
 
