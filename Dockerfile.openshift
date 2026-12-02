@@ -1,6 +1,7 @@
 FROM registry.access.redhat.com/ubi8/go-toolset as builder
 COPY . .
-RUN make build
+ARG VERSION=dev
+RUN make build VERSION=${VERSION}
 
 FROM registry.access.redhat.com/ubi8/ubi-minimal
 

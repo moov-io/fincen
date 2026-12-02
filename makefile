@@ -1,10 +1,12 @@
 PLATFORM=$(shell uname -s | tr '[:upper:]' '[:lower:]')
-VERSION := $(shell grep -Eo '(v[0-9]+[\.][0-9]+[\.][0-9]+(-[a-zA-Z0-9]*)?)' version.go)
+ifndef VERSION
+	VERSION := $(shell git describe --tags --abbrev=0 2>/dev/null || echo dev)
+endif
 
 .PHONY: build build-server docker release check
 
 build:
-	CGO_ENABLED=0 go build -o ./bin/server github.com/moov-io/fincen/cmd/server
+	CGO_ENABLED=0 go build -ldflags "-X github.com/moov-io/fincen.Version=$(VERSION)" -o ./bin/server github.com/moov-io/fincen/cmd/server
 
 GOROOT_PATH=$(shell go env GOROOT)
 WASM_124=$(GOROOT_PATH)/lib/wasm/wasm_exec.js
@@ -17,7 +19,7 @@ build-webui:
 	else \
 		cp "$(WASM_123)" "$(TARGET_DIR)/wasm_exec.js"; \
 	fi
-	GOOS=js GOARCH=wasm go build -o $(TARGET_DIR)/fincen.wasm github.com/moov-io/fincen/docs/webui/
+	GOOS=js GOARCH=wasm go build -ldflags "-X github.com/moov-io/fincen.Version=$(VERSION)" -o $(TARGET_DIR)/fincen.wasm github.com/moov-io/fincen/docs/webui/
 
 .PHONY: check
 check:
@@ -46,15 +48,15 @@ clean:
 
 .PHONY: build-cli
 build-cli:
-	CGO_ENABLED=0 go build -o ./bin/fincen github.com/moov-io/fincen/cmd/fincen
+	CGO_ENABLED=0 go build -ldflags "-X github.com/moov-io/fincen.Version=$(VERSION)" -o ./bin/fincen github.com/moov-io/fincen/cmd/fincen
 
 dist: clean build build-cli
 ifeq ($(OS),Windows_NT)
-	CGO_ENABLED=1 GOOS=windows go build -o bin/fincen.exe github.com/moov-io/fincen/cmd/server
-	CGO_ENABLED=1 GOOS=windows go build -o bin/fincen-cli.exe github.com/moov-io/fincen/cmd/fincen
+	CGO_ENABLED=1 GOOS=windows go build -ldflags "-X github.com/moov-io/fincen.Version=$(VERSION)" -o bin/fincen.exe github.com/moov-io/fincen/cmd/server
+	CGO_ENABLED=1 GOOS=windows go build -ldflags "-X github.com/moov-io/fincen.Version=$(VERSION)" -o bin/fincen-cli.exe github.com/moov-io/fincen/cmd/fincen
 else
-	CGO_ENABLED=0 GOOS=$(PLATFORM) go build -o bin/fincen-$(PLATFORM)-amd64 github.com/moov-io/fincen/cmd/server
-	CGO_ENABLED=0 GOOS=$(PLATFORM) go build -o bin/fincen-cli-$(PLATFORM)-amd64 github.com/moov-io/fincen/cmd/fincen
+	CGO_ENABLED=0 GOOS=$(PLATFORM) go build -ldflags "-X github.com/moov-io/fincen.Version=$(VERSION)" -o bin/fincen-$(PLATFORM)-amd64 github.com/moov-io/fincen/cmd/server
+	CGO_ENABLED=0 GOOS=$(PLATFORM) go build -ldflags "-X github.com/moov-io/fincen.Version=$(VERSION)" -o bin/fincen-cli-$(PLATFORM)-amd64 github.com/moov-io/fincen/cmd/fincen
 endif
 
 dist-webui: build-webui
@@ -71,7 +73,7 @@ endif
 docker: clean docker-hub
 
 docker-hub:
-	docker build --pull -t moov/fincen:$(VERSION) -f Dockerfile .
+	docker build --pull --build-arg VERSION=$(VERSION) -t moov/fincen:$(VERSION) -f Dockerfile .
 	docker tag moov/fincen:$(VERSION) moov/fincen:latest
 
 docker-openshift:
@@ -92,7 +94,6 @@ test-integration: clean-integration
 release: docker AUTHORS
 	go vet ./...
 	go test -coverprofile=cover-$(VERSION).out ./...
-	git tag -f $(VERSION)
 
 release-push:
 	docker push moov/fincen:$(VERSION)
