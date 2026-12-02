@@ -1,4 +1,4 @@
-## v0.6.0 (Unreleased)
+## v0.6.0 (Released 2026-12-02)
 
 ADDITIONS
 
@@ -17,6 +17,10 @@ FIXES
 UPGRADE NOTES
 
 - `Validate()` on an FBAR batch now compares `PartyCount`, `AccountCount`, `JointlyOwnedOwnerCount`, `NoFIOwnerCount`, and `ConsolidatedOwnerCount` with the parties and accounts in the file, as the FinCEN user guide tells. If you set these values yourself, call `GenerateAttrs()` before you write the file.
+
+BUILD
+
+- Update the Go dependencies to their latest versions, including moov-io/base v0.68.4
 
 ## v0.5.0 (Released 2026-11-30)
 
