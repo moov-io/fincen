@@ -3,7 +3,8 @@ WORKDIR /go/src/github.com/moov-io/fincen
 RUN apk add -U git make
 RUN adduser -D -g '' --shell /bin/false moov
 COPY . .
-RUN make build
+ARG VERSION=dev
+RUN make build VERSION=${VERSION}
 USER moov
 
 FROM scratch
