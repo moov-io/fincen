@@ -1,3 +1,9 @@
+## v0.6.1 (Released 2026-12-02)
+
+BUILD
+
+- Set `Version` in version.go to v0.6.1. In v0.6.0, version.go still had v0.5.0, so the release build used the wrong version for its Docker images and binaries. This release replaces v0.6.0.
+
 ## v0.6.0 (Released 2026-12-02)
 
 ADDITIONS
