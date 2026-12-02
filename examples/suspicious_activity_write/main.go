@@ -14,6 +14,18 @@ import (
 )
 
 func main() {
+	r := newReport()
+
+	fmt.Println("Validating batch report:", r.Validate())
+
+	buf, _ := xml.MarshalIndent(r, "", "  ")
+
+	fmt.Println("\nXML Body:")
+	fmt.Println(string(buf))
+}
+
+// newReport builds the example batch report.
+func newReport() *batch.EFilingBatchXML {
 	party1 := &PartyType{}
 	party1.ActivityPartyTypeCode = ValidateActivityPartyCodeType("35")
 	party1.PartyName = []*PartyNameType{
@@ -283,6 +295,12 @@ func main() {
 	act.ActivityAssociation = &ActivityAssociationType{
 		CorrectsAmendsPriorReportIndicator: Ptr(ValidateIndicatorNullType("Y")),
 	}
+	act.ActivityNarrativeInformation = []*ActivityNarrativeInformationType{
+		{
+			ActivityNarrativeSequenceNumber: ValidateActivityNarrativeSequenceNumber(1),
+			ActivityNarrativeText:           RestrictString4000("Sample narrative. Describe the suspicious activity here."),
+		},
+	}
 	fmt.Println("Validating activity:", act.Validate())
 
 	r := batch.NewReport(Report111)
@@ -292,10 +310,5 @@ func main() {
 	r.GenerateAttrs()
 	r.GenerateSeqNumbers()
 
-	fmt.Println("Validating batch report:", r.Validate())
-
-	buf, _ := xml.MarshalIndent(r, "", "  ")
-
-	fmt.Println("\nXML Body:")
-	fmt.Println(string(buf))
+	return r
 }
