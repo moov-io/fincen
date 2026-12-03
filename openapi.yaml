@@ -32,7 +32,7 @@ paths:
     post:
       tags: ['fincen report']
       summary: Validate fincen report
-      description: Validating fincen xml batch report.
+      description: Validate a FinCEN XML batch file, a JSON batch report, or a FinCEN XML acknowledgement file. The default validation checks the fields and the attributes of the report. It does not check all of the rules of the BSA E-Filing System.
       operationId: validator
       requestBody:
         content:
@@ -49,42 +49,131 @@ paths:
                   default: false
                 input:
                   type: string
-                  description: xml report form
+                  description: The file to validate. The file can be a FinCEN XML batch file, a JSON batch report, or a FinCEN XML acknowledgement file.
                   format: binary
-                  example:
-                    <?xml version="1.0" encoding="UTF-8"?>
-                      <EFilingBatchXML SeqNum="1" StatusCode="A">
-                          <EFilingSubmissionXML SeqNum="1" StatusCode="A">
-                              <EFilingActivityXML SeqNum="1">
-                                  <BSAID>31000055053784</BSAID>
-                                  <EFilingActivityErrorXML SeqNum="1">
-                                      <ErrorContextText>EFilingBatchXML/Activity[1]/Party[25]/PartyIdentification[49]/PartyIdentificationNumberText</ErrorContextText>
-                                      <ErrorElementNameText>PartyIdentificationNumberText</ErrorElementNameText>
-                                      <ErrorLevelText>WARN</ErrorLevelText>
-                                      <ErrorText>The value recorded for the EIN or SSN/ITIN is an invalid number string.</ErrorText>
-                                      <ErrorTypeCode>C21</ErrorTypeCode>
-                                  </EFilingActivityErrorXML>
-                                  <EFilingActivityErrorXML SeqNum="2">
-                                      <ErrorContextText>EFilingBatchXML/Activity[1]/Party[78]/PartyName[84]/RawIndividualFirstName</ErrorContextText>
-                                      <ErrorElementNameText>RawIndividualFirstName</ErrorElementNameText>
-                                      <ErrorLevelText>WARN</ErrorLevelText>
-                                      <ErrorText>The element is not recorded or does not contain a value for an individual Subject and unknown is not indicated.</ErrorText>
-                                      <ErrorTypeCode>C4</ErrorTypeCode>
-                                  </EFilingActivityErrorXML>
-                              </EFilingActivityXML>
-                              <EFilingActivityXML SeqNum="2">
-                                  <BSAID>31000055053785</BSAID>
-                                  <EFilingActivityErrorXML SeqNum="1"/>
-                              </EFilingActivityXML>
-                              <EFilingActivityXML SeqNum="3">
-                                  <BSAID>31000055053786</BSAID>
-                                  <EFilingActivityErrorXML SeqNum="1"/>
-                              </EFilingActivityXML>
-                          </EFilingSubmissionXML>
-                      </EFilingBatchXML>
             encoding:
               file:
                 contentType: text/plain
+            examples:
+              batch:
+                summary: FBAR XML batch file (data/samples/fbar_batch.xml)
+                value:
+                  input: |
+                    <?xml version="1.0" encoding="UTF-8"?>
+                    <fc2:EFilingBatchXML ActivityCount="1" PartyCount="0" AccountCount="0" JointlyOwnedOwnerCount="0" NoFIOwnerCount="0" ConsolidatedOwnerCount="0"
+                        xsi:schemaLocation="www.fincen.gov/base https://www.fincen.gov/system/files/schema/base/EFL_FBARXBatchSchema.xsd"
+                        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                        xmlns:fc2="www.fincen.gov/base">
+                        <fc2:FormTypeCode>FBARX</fc2:FormTypeCode>
+                        <fc2:Activity SeqNum="1">
+                            <fc2:ApprovalOfficialSignatureDateText>19801025</fc2:ApprovalOfficialSignatureDateText>
+                            <fc2:ActivityAssociation SeqNum="100">
+                                <fc2:CorrectsAmendsPriorReportIndicator>Y</fc2:CorrectsAmendsPriorReportIndicator>
+                            </fc2:ActivityAssociation>
+                            <fc2:Party SeqNum="3">
+                                <fc2:ActivityPartyTypeCode>35</fc2:ActivityPartyTypeCode>
+                                <fc2:PartyName SeqNum="4">
+                                    <fc2:PartyNameTypeCode>L</fc2:PartyNameTypeCode>
+                                    <fc2:RawPartyFullName>Transmitter Legal Name</fc2:RawPartyFullName>
+                                </fc2:PartyName>
+                                <fc2:Address SeqNum="5">
+                                    <fc2:RawCityText>Vienna</fc2:RawCityText>
+                                    <fc2:RawCountryCodeText>US</fc2:RawCountryCodeText>
+                                    <fc2:RawStateCodeText>VA</fc2:RawStateCodeText>
+                                    <fc2:RawStreetAddress1Text>123 Address Road</fc2:RawStreetAddress1Text>
+                                    <fc2:RawZIPCode>22102</fc2:RawZIPCode>
+                                </fc2:Address>
+                                <fc2:PhoneNumber SeqNum="6">
+                                    <fc2:PhoneNumberText>7039991234</fc2:PhoneNumberText>
+                                </fc2:PhoneNumber>
+                                <fc2:PartyIdentification SeqNum="7">
+                                    <fc2:PartyIdentificationNumberText>547898569</fc2:PartyIdentificationNumberText>
+                                    <fc2:PartyIdentificationTypeCode>4</fc2:PartyIdentificationTypeCode>
+                                </fc2:PartyIdentification>
+                                <fc2:PartyIdentification SeqNum="8">
+                                    <fc2:PartyIdentificationNumberText>PTCC1234</fc2:PartyIdentificationNumberText>
+                                    <fc2:PartyIdentificationTypeCode>28</fc2:PartyIdentificationTypeCode>
+                                </fc2:PartyIdentification>
+                            </fc2:Party>
+                            <fc2:Party SeqNum="9">
+                                <fc2:ActivityPartyTypeCode>37</fc2:ActivityPartyTypeCode>
+                                <fc2:PartyName SeqNum="10">
+                                    <fc2:PartyNameTypeCode>L</fc2:PartyNameTypeCode>
+                                    <fc2:RawPartyFullName>Transmitter Contact Name</fc2:RawPartyFullName>
+                                </fc2:PartyName>
+                            </fc2:Party>
+                            <fc2:Party SeqNum="19">
+                                <fc2:ActivityPartyTypeCode>15</fc2:ActivityPartyTypeCode>
+                                <fc2:FilerFinancialInterest25ForeignAccountIndicator>N</fc2:FilerFinancialInterest25ForeignAccountIndicator>
+                                <fc2:FilerTypeIndividualIndicator>Y</fc2:FilerTypeIndividualIndicator>
+                                <fc2:IndividualBirthDateText>19700515</fc2:IndividualBirthDateText>
+                                <fc2:SignatureAuthoritiesIndicator>N</fc2:SignatureAuthoritiesIndicator>
+                                <fc2:PartyName SeqNum="20">
+                                    <fc2:PartyNameTypeCode>L</fc2:PartyNameTypeCode>
+                                    <fc2:RawEntityIndividualLastName>Johnson</fc2:RawEntityIndividualLastName>
+                                    <fc2:RawIndividualFirstName>John</fc2:RawIndividualFirstName>
+                                    <fc2:RawIndividualMiddleName>Martin</fc2:RawIndividualMiddleName>
+                                    <fc2:RawIndividualNameSuffixText>Sr.</fc2:RawIndividualNameSuffixText>
+                                </fc2:PartyName>
+                                <fc2:Address SeqNum="21">
+                                    <fc2:RawCityText>Detroit</fc2:RawCityText>
+                                    <fc2:RawCountryCodeText>US</fc2:RawCountryCodeText>
+                                    <fc2:RawStateCodeText>MI</fc2:RawStateCodeText>
+                                    <fc2:RawStreetAddress1Text>555 Rock Avenue</fc2:RawStreetAddress1Text>
+                                    <fc2:RawZIPCode>48127</fc2:RawZIPCode>
+                                </fc2:Address>
+                                <fc2:PartyIdentification SeqNum="22">
+                                    <fc2:PartyIdentificationNumberText>115478895</fc2:PartyIdentificationNumberText>
+                                    <fc2:PartyIdentificationTypeCode>1</fc2:PartyIdentificationTypeCode>
+                                </fc2:PartyIdentification>
+                                <fc2:PartyIdentification SeqNum="23">
+                                    <fc2:OtherIssuerCountryText>MX</fc2:OtherIssuerCountryText>
+                                    <fc2:PartyIdentificationNumberText>55881266698547</fc2:PartyIdentificationNumberText>
+                                    <fc2:PartyIdentificationTypeCode>9</fc2:PartyIdentificationTypeCode>
+                                </fc2:PartyIdentification>
+                            </fc2:Party>
+                            <fc2:ForeignAccountActivity SeqNum="101">
+                                <fc2:ForeignAccountHeldQuantityText>31</fc2:ForeignAccountHeldQuantityText>
+                                <fc2:LateFilingReasonCode>999</fc2:LateFilingReasonCode>
+                                <fc2:ReportCalendarYearText>2016</fc2:ReportCalendarYearText>
+                                <fc2:SignatureAuthoritiesQuantityText>52</fc2:SignatureAuthoritiesQuantityText>
+                            </fc2:ForeignAccountActivity>
+                        </fc2:Activity>
+                    </fc2:EFilingBatchXML>
+              acknowledgement:
+                summary: Form 8300 XML acknowledgement file (data/samples/8300_acknowledgement.xml)
+                value:
+                  input: |
+                    <?xml version="1.0" encoding="UTF-8"?>
+                    <EFilingBatchXML StatusCode="A" SeqNum="1">
+                        <EFilingSubmissionXML SeqNum="2" StatusCode="A">
+                            <EFilingActivityXML SeqNum="3">
+                                <BSAID>31000055053784</BSAID>
+                                <EFilingActivityErrorXML SeqNum="4">
+                                    <ErrorContextText>EFilingBatchXML/Activity[1]/Party[25]/PartyIdentification[49]/OtherIssuerStateText</ErrorContextText>
+                                    <ErrorElementNameText>PartyIdentificationNumberText</ErrorElementNameText>
+                                    <ErrorLevelText>WARN</ErrorLevelText>
+                                    <ErrorText>The element is not recorded or does not contain a value and the PartyIdentificationTypeCode is equal to 5 (Driver’s License/State ID), 6 (Passport), 7 (Alien registration), or 999 (Other).</ErrorText>
+                                    <ErrorTypeCode>P05</ErrorTypeCode>
+                                </EFilingActivityErrorXML>
+                                <EFilingActivityErrorXML SeqNum="5">
+                                    <ErrorContextText>EFilingBatchXML/Activity[1]/Party[78]/PartyName[84]/RawEntity IndividualLastName</ErrorContextText>
+                                    <ErrorElementNameText>RawIndividualFirstName</ErrorElementNameText>
+                                    <ErrorLevelText>WARN</ErrorLevelText>
+                                    <ErrorText>The legal name is not recorded.</ErrorText>
+                                    <ErrorTypeCode>P03</ErrorTypeCode>
+                                </EFilingActivityErrorXML>
+                            </EFilingActivityXML>
+                            <EFilingActivityXML SeqNum="6">
+                                <BSAID>31000055053785</BSAID>
+                                <EFilingActivityErrorXML SeqNum="7"/>
+                            </EFilingActivityXML>
+                            <EFilingActivityXML SeqNum="8">
+                                <BSAID>31000055053786</BSAID>
+                                <EFilingActivityErrorXML SeqNum="9"/>
+                            </EFilingActivityXML>
+                        </EFilingSubmissionXML>
+                    </EFilingBatchXML>
       responses:
         '200':
           description: successful operation
@@ -108,7 +197,7 @@ paths:
     post:
       tags: ['fincen report']
       summary: Convert fincen report
-      description: Reformat fincen xml batch report.
+      description: Read a FinCEN XML batch file, a JSON batch report, or a FinCEN XML acknowledgement file, and write it as XML or JSON.
       operationId: reformat
       requestBody:
         content:
@@ -129,86 +218,223 @@ paths:
                   default: false
                 input:
                   type: string
-                  description: fincen report
+                  description: The file to reformat. The file can be a FinCEN XML batch file, a JSON batch report, or a FinCEN XML acknowledgement file.
                   format: binary
-                  example:
-                    <?xml version="1.0" encoding="UTF-8"?>
-                      <EFilingBatchXML SeqNum="1" StatusCode="A">
-                          <EFilingSubmissionXML SeqNum="1" StatusCode="A">
-                              <EFilingActivityXML SeqNum="1">
-                                  <BSAID>31000055053784</BSAID>
-                                  <EFilingActivityErrorXML SeqNum="1">
-                                      <ErrorContextText>EFilingBatchXML/Activity[1]/Party[25]/PartyIdentification[49]/PartyIdentificationNumberText</ErrorContextText>
-                                      <ErrorElementNameText>PartyIdentificationNumberText</ErrorElementNameText>
-                                      <ErrorLevelText>WARN</ErrorLevelText>
-                                      <ErrorText>The value recorded for the EIN or SSN/ITIN is an invalid number string.</ErrorText>
-                                      <ErrorTypeCode>C21</ErrorTypeCode>
-                                  </EFilingActivityErrorXML>
-                                  <EFilingActivityErrorXML SeqNum="2">
-                                      <ErrorContextText>EFilingBatchXML/Activity[1]/Party[78]/PartyName[84]/RawIndividualFirstName</ErrorContextText>
-                                      <ErrorElementNameText>RawIndividualFirstName</ErrorElementNameText>
-                                      <ErrorLevelText>WARN</ErrorLevelText>
-                                      <ErrorText>The element is not recorded or does not contain a value for an individual Subject and unknown is not indicated.</ErrorText>
-                                      <ErrorTypeCode>C4</ErrorTypeCode>
-                                  </EFilingActivityErrorXML>
-                              </EFilingActivityXML>
-                              <EFilingActivityXML SeqNum="2">
-                                  <BSAID>31000055053785</BSAID>
-                                  <EFilingActivityErrorXML SeqNum="1"/>
-                              </EFilingActivityXML>
-                              <EFilingActivityXML SeqNum="3">
-                                  <BSAID>31000055053786</BSAID>
-                                  <EFilingActivityErrorXML SeqNum="1"/>
-                              </EFilingActivityXML>
-                          </EFilingSubmissionXML>
-                      </EFilingBatchXML>
             encoding:
               file:
                 contentType: text/plain
+            examples:
+              batch:
+                summary: FBAR XML batch file (data/samples/fbar_batch.xml)
+                value:
+                  input: |
+                    <?xml version="1.0" encoding="UTF-8"?>
+                    <fc2:EFilingBatchXML ActivityCount="1" PartyCount="0" AccountCount="0" JointlyOwnedOwnerCount="0" NoFIOwnerCount="0" ConsolidatedOwnerCount="0"
+                        xsi:schemaLocation="www.fincen.gov/base https://www.fincen.gov/system/files/schema/base/EFL_FBARXBatchSchema.xsd"
+                        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                        xmlns:fc2="www.fincen.gov/base">
+                        <fc2:FormTypeCode>FBARX</fc2:FormTypeCode>
+                        <fc2:Activity SeqNum="1">
+                            <fc2:ApprovalOfficialSignatureDateText>19801025</fc2:ApprovalOfficialSignatureDateText>
+                            <fc2:ActivityAssociation SeqNum="100">
+                                <fc2:CorrectsAmendsPriorReportIndicator>Y</fc2:CorrectsAmendsPriorReportIndicator>
+                            </fc2:ActivityAssociation>
+                            <fc2:Party SeqNum="3">
+                                <fc2:ActivityPartyTypeCode>35</fc2:ActivityPartyTypeCode>
+                                <fc2:PartyName SeqNum="4">
+                                    <fc2:PartyNameTypeCode>L</fc2:PartyNameTypeCode>
+                                    <fc2:RawPartyFullName>Transmitter Legal Name</fc2:RawPartyFullName>
+                                </fc2:PartyName>
+                                <fc2:Address SeqNum="5">
+                                    <fc2:RawCityText>Vienna</fc2:RawCityText>
+                                    <fc2:RawCountryCodeText>US</fc2:RawCountryCodeText>
+                                    <fc2:RawStateCodeText>VA</fc2:RawStateCodeText>
+                                    <fc2:RawStreetAddress1Text>123 Address Road</fc2:RawStreetAddress1Text>
+                                    <fc2:RawZIPCode>22102</fc2:RawZIPCode>
+                                </fc2:Address>
+                                <fc2:PhoneNumber SeqNum="6">
+                                    <fc2:PhoneNumberText>7039991234</fc2:PhoneNumberText>
+                                </fc2:PhoneNumber>
+                                <fc2:PartyIdentification SeqNum="7">
+                                    <fc2:PartyIdentificationNumberText>547898569</fc2:PartyIdentificationNumberText>
+                                    <fc2:PartyIdentificationTypeCode>4</fc2:PartyIdentificationTypeCode>
+                                </fc2:PartyIdentification>
+                                <fc2:PartyIdentification SeqNum="8">
+                                    <fc2:PartyIdentificationNumberText>PTCC1234</fc2:PartyIdentificationNumberText>
+                                    <fc2:PartyIdentificationTypeCode>28</fc2:PartyIdentificationTypeCode>
+                                </fc2:PartyIdentification>
+                            </fc2:Party>
+                            <fc2:Party SeqNum="9">
+                                <fc2:ActivityPartyTypeCode>37</fc2:ActivityPartyTypeCode>
+                                <fc2:PartyName SeqNum="10">
+                                    <fc2:PartyNameTypeCode>L</fc2:PartyNameTypeCode>
+                                    <fc2:RawPartyFullName>Transmitter Contact Name</fc2:RawPartyFullName>
+                                </fc2:PartyName>
+                            </fc2:Party>
+                            <fc2:Party SeqNum="19">
+                                <fc2:ActivityPartyTypeCode>15</fc2:ActivityPartyTypeCode>
+                                <fc2:FilerFinancialInterest25ForeignAccountIndicator>N</fc2:FilerFinancialInterest25ForeignAccountIndicator>
+                                <fc2:FilerTypeIndividualIndicator>Y</fc2:FilerTypeIndividualIndicator>
+                                <fc2:IndividualBirthDateText>19700515</fc2:IndividualBirthDateText>
+                                <fc2:SignatureAuthoritiesIndicator>N</fc2:SignatureAuthoritiesIndicator>
+                                <fc2:PartyName SeqNum="20">
+                                    <fc2:PartyNameTypeCode>L</fc2:PartyNameTypeCode>
+                                    <fc2:RawEntityIndividualLastName>Johnson</fc2:RawEntityIndividualLastName>
+                                    <fc2:RawIndividualFirstName>John</fc2:RawIndividualFirstName>
+                                    <fc2:RawIndividualMiddleName>Martin</fc2:RawIndividualMiddleName>
+                                    <fc2:RawIndividualNameSuffixText>Sr.</fc2:RawIndividualNameSuffixText>
+                                </fc2:PartyName>
+                                <fc2:Address SeqNum="21">
+                                    <fc2:RawCityText>Detroit</fc2:RawCityText>
+                                    <fc2:RawCountryCodeText>US</fc2:RawCountryCodeText>
+                                    <fc2:RawStateCodeText>MI</fc2:RawStateCodeText>
+                                    <fc2:RawStreetAddress1Text>555 Rock Avenue</fc2:RawStreetAddress1Text>
+                                    <fc2:RawZIPCode>48127</fc2:RawZIPCode>
+                                </fc2:Address>
+                                <fc2:PartyIdentification SeqNum="22">
+                                    <fc2:PartyIdentificationNumberText>115478895</fc2:PartyIdentificationNumberText>
+                                    <fc2:PartyIdentificationTypeCode>1</fc2:PartyIdentificationTypeCode>
+                                </fc2:PartyIdentification>
+                                <fc2:PartyIdentification SeqNum="23">
+                                    <fc2:OtherIssuerCountryText>MX</fc2:OtherIssuerCountryText>
+                                    <fc2:PartyIdentificationNumberText>55881266698547</fc2:PartyIdentificationNumberText>
+                                    <fc2:PartyIdentificationTypeCode>9</fc2:PartyIdentificationTypeCode>
+                                </fc2:PartyIdentification>
+                            </fc2:Party>
+                            <fc2:ForeignAccountActivity SeqNum="101">
+                                <fc2:ForeignAccountHeldQuantityText>31</fc2:ForeignAccountHeldQuantityText>
+                                <fc2:LateFilingReasonCode>999</fc2:LateFilingReasonCode>
+                                <fc2:ReportCalendarYearText>2016</fc2:ReportCalendarYearText>
+                                <fc2:SignatureAuthoritiesQuantityText>52</fc2:SignatureAuthoritiesQuantityText>
+                            </fc2:ForeignAccountActivity>
+                        </fc2:Activity>
+                    </fc2:EFilingBatchXML>
+              acknowledgement:
+                summary: Form 8300 XML acknowledgement file (data/samples/8300_acknowledgement.xml)
+                value:
+                  input: |
+                    <?xml version="1.0" encoding="UTF-8"?>
+                    <EFilingBatchXML StatusCode="A" SeqNum="1">
+                        <EFilingSubmissionXML SeqNum="2" StatusCode="A">
+                            <EFilingActivityXML SeqNum="3">
+                                <BSAID>31000055053784</BSAID>
+                                <EFilingActivityErrorXML SeqNum="4">
+                                    <ErrorContextText>EFilingBatchXML/Activity[1]/Party[25]/PartyIdentification[49]/OtherIssuerStateText</ErrorContextText>
+                                    <ErrorElementNameText>PartyIdentificationNumberText</ErrorElementNameText>
+                                    <ErrorLevelText>WARN</ErrorLevelText>
+                                    <ErrorText>The element is not recorded or does not contain a value and the PartyIdentificationTypeCode is equal to 5 (Driver’s License/State ID), 6 (Passport), 7 (Alien registration), or 999 (Other).</ErrorText>
+                                    <ErrorTypeCode>P05</ErrorTypeCode>
+                                </EFilingActivityErrorXML>
+                                <EFilingActivityErrorXML SeqNum="5">
+                                    <ErrorContextText>EFilingBatchXML/Activity[1]/Party[78]/PartyName[84]/RawEntity IndividualLastName</ErrorContextText>
+                                    <ErrorElementNameText>RawIndividualFirstName</ErrorElementNameText>
+                                    <ErrorLevelText>WARN</ErrorLevelText>
+                                    <ErrorText>The legal name is not recorded.</ErrorText>
+                                    <ErrorTypeCode>P03</ErrorTypeCode>
+                                </EFilingActivityErrorXML>
+                            </EFilingActivityXML>
+                            <EFilingActivityXML SeqNum="6">
+                                <BSAID>31000055053785</BSAID>
+                                <EFilingActivityErrorXML SeqNum="7"/>
+                            </EFilingActivityXML>
+                            <EFilingActivityXML SeqNum="8">
+                                <BSAID>31000055053786</BSAID>
+                                <EFilingActivityErrorXML SeqNum="9"/>
+                            </EFilingActivityXML>
+                        </EFilingSubmissionXML>
+                    </EFilingBatchXML>
       responses:
         '200':
           description: successful operation
           content:
-            application/octet-stream:
+            application/xml:
               schema:
                 type: string
-                description: fincen report
-                format: binary
-                example:
-                    <?xml version="1.0" encoding="UTF-8"?>
-                      <EFilingBatchXML SeqNum="1" StatusCode="A">
-                          <EFilingSubmissionXML SeqNum="1" StatusCode="A">
-                              <EFilingActivityXML SeqNum="1">
-                                  <BSAID>31000055053784</BSAID>
-                                  <EFilingActivityErrorXML SeqNum="1">
-                                      <ErrorContextText>EFilingBatchXML/Activity[1]/Party[25]/PartyIdentification[49]/PartyIdentificationNumberText</ErrorContextText>
-                                      <ErrorElementNameText>PartyIdentificationNumberText</ErrorElementNameText>
-                                      <ErrorLevelText>WARN</ErrorLevelText>
-                                      <ErrorText>The value recorded for the EIN or SSN/ITIN is an invalid number string.</ErrorText>
-                                      <ErrorTypeCode>C21</ErrorTypeCode>
-                                  </EFilingActivityErrorXML>
-                                  <EFilingActivityErrorXML SeqNum="2">
-                                      <ErrorContextText>EFilingBatchXML/Activity[1]/Party[78]/PartyName[84]/RawIndividualFirstName</ErrorContextText>
-                                      <ErrorElementNameText>RawIndividualFirstName</ErrorElementNameText>
-                                      <ErrorLevelText>WARN</ErrorLevelText>
-                                      <ErrorText>The element is not recorded or does not contain a value for an individual Subject and unknown is not indicated.</ErrorText>
-                                      <ErrorTypeCode>C4</ErrorTypeCode>
-                                  </EFilingActivityErrorXML>
-                              </EFilingActivityXML>
-                              <EFilingActivityXML SeqNum="2">
-                                  <BSAID>31000055053785</BSAID>
-                                  <EFilingActivityErrorXML SeqNum="1"/>
-                              </EFilingActivityXML>
-                              <EFilingActivityXML SeqNum="3">
-                                  <BSAID>31000055053786</BSAID>
-                                  <EFilingActivityErrorXML SeqNum="1"/>
-                              </EFilingActivityXML>
-                          </EFilingSubmissionXML>
-                      </EFilingBatchXML>
+                description: The reformatted report as XML. This is the default format.
+              examples:
+                batch:
+                  summary: The reformatted FBAR XML batch file
+                  value: |-
+                    <fc2:EFilingBatchXML ActivityCount="1" PartyCount="0" AccountCount="0" JointlyOwnedOwnerCount="0" NoFIOwnerCount="0" ConsolidatedOwnerCount="0" xsi:schemaLocation="www.fincen.gov/base https://www.fincen.gov/system/files/schema/base/EFL_FBARXBatchSchema.xsd" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:fc2="www.fincen.gov/base"><fc2:FormTypeCode>FBARX</fc2:FormTypeCode>
+                      <fc2:Activity SeqNum="1">
+                        <fc2:ApprovalOfficialSignatureDateText>19801025</fc2:ApprovalOfficialSignatureDateText>
+                        <fc2:ActivityAssociation SeqNum="100">
+                          <fc2:CorrectsAmendsPriorReportIndicator>Y</fc2:CorrectsAmendsPriorReportIndicator>
+                        </fc2:ActivityAssociation>
+                        <fc2:Party SeqNum="3">
+                          <fc2:ActivityPartyTypeCode>35</fc2:ActivityPartyTypeCode>
+                          <fc2:PartyName SeqNum="4">
+                            <fc2:PartyNameTypeCode>L</fc2:PartyNameTypeCode>
+                            <fc2:RawPartyFullName>Transmitter Legal Name</fc2:RawPartyFullName>
+                          </fc2:PartyName>
+                          <fc2:Address SeqNum="5">
+                            <fc2:RawCityText>Vienna</fc2:RawCityText>
+                            <fc2:RawCountryCodeText>US</fc2:RawCountryCodeText>
+                            <fc2:RawStateCodeText>VA</fc2:RawStateCodeText>
+                            <fc2:RawStreetAddress1Text>123 Address Road</fc2:RawStreetAddress1Text>
+                            <fc2:RawZIPCode>22102</fc2:RawZIPCode>
+                          </fc2:Address>
+                          <fc2:PhoneNumber SeqNum="6">
+                            <fc2:PhoneNumberText>7039991234</fc2:PhoneNumberText>
+                          </fc2:PhoneNumber>
+                          <fc2:PartyIdentification SeqNum="7">
+                            <fc2:PartyIdentificationNumberText>547898569</fc2:PartyIdentificationNumberText>
+                            <fc2:PartyIdentificationTypeCode>4</fc2:PartyIdentificationTypeCode>
+                          </fc2:PartyIdentification>
+                          <fc2:PartyIdentification SeqNum="8">
+                            <fc2:PartyIdentificationNumberText>PTCC1234</fc2:PartyIdentificationNumberText>
+                            <fc2:PartyIdentificationTypeCode>28</fc2:PartyIdentificationTypeCode>
+                          </fc2:PartyIdentification>
+                        </fc2:Party>
+                        <fc2:Party SeqNum="9">
+                          <fc2:ActivityPartyTypeCode>37</fc2:ActivityPartyTypeCode>
+                          <fc2:PartyName SeqNum="10">
+                            <fc2:PartyNameTypeCode>L</fc2:PartyNameTypeCode>
+                            <fc2:RawPartyFullName>Transmitter Contact Name</fc2:RawPartyFullName>
+                          </fc2:PartyName>
+                        </fc2:Party>
+                        <fc2:Party SeqNum="19">
+                          <fc2:ActivityPartyTypeCode>15</fc2:ActivityPartyTypeCode>
+                          <fc2:FilerFinancialInterest25ForeignAccountIndicator>N</fc2:FilerFinancialInterest25ForeignAccountIndicator>
+                          <fc2:FilerTypeIndividualIndicator>Y</fc2:FilerTypeIndividualIndicator>
+                          <fc2:IndividualBirthDateText>19700515</fc2:IndividualBirthDateText>
+                          <fc2:SignatureAuthoritiesIndicator>N</fc2:SignatureAuthoritiesIndicator>
+                          <fc2:PartyName SeqNum="20">
+                            <fc2:PartyNameTypeCode>L</fc2:PartyNameTypeCode>
+                            <fc2:RawEntityIndividualLastName>Johnson</fc2:RawEntityIndividualLastName>
+                            <fc2:RawIndividualFirstName>John</fc2:RawIndividualFirstName>
+                            <fc2:RawIndividualMiddleName>Martin</fc2:RawIndividualMiddleName>
+                            <fc2:RawIndividualNameSuffixText>Sr.</fc2:RawIndividualNameSuffixText>
+                          </fc2:PartyName>
+                          <fc2:Address SeqNum="21">
+                            <fc2:RawCityText>Detroit</fc2:RawCityText>
+                            <fc2:RawCountryCodeText>US</fc2:RawCountryCodeText>
+                            <fc2:RawStateCodeText>MI</fc2:RawStateCodeText>
+                            <fc2:RawStreetAddress1Text>555 Rock Avenue</fc2:RawStreetAddress1Text>
+                            <fc2:RawZIPCode>48127</fc2:RawZIPCode>
+                          </fc2:Address>
+                          <fc2:PartyIdentification SeqNum="22">
+                            <fc2:PartyIdentificationNumberText>115478895</fc2:PartyIdentificationNumberText>
+                            <fc2:PartyIdentificationTypeCode>1</fc2:PartyIdentificationTypeCode>
+                          </fc2:PartyIdentification>
+                          <fc2:PartyIdentification SeqNum="23">
+                            <fc2:OtherIssuerCountryText>MX</fc2:OtherIssuerCountryText>
+                            <fc2:PartyIdentificationNumberText>55881266698547</fc2:PartyIdentificationNumberText>
+                            <fc2:PartyIdentificationTypeCode>9</fc2:PartyIdentificationTypeCode>
+                          </fc2:PartyIdentification>
+                        </fc2:Party>
+                        <fc2:ForeignAccountActivity SeqNum="101">
+                          <fc2:ForeignAccountHeldQuantityText>31</fc2:ForeignAccountHeldQuantityText>
+                          <fc2:LateFilingReasonCode>999</fc2:LateFilingReasonCode>
+                          <fc2:ReportCalendarYearText>2016</fc2:ReportCalendarYearText>
+                          <fc2:SignatureAuthoritiesQuantityText>52</fc2:SignatureAuthoritiesQuantityText>
+                        </fc2:ForeignAccountActivity>
+                      </fc2:Activity></fc2:EFilingBatchXML>
+                acknowledgement:
+                  summary: The reformatted Form 8300 XML acknowledgement file
+                  value: |-
+                    <EFilingBatchXML SeqNum="1" StatusCode="A"><EFilingSubmissionXML SeqNum="2" StatusCode="A"><EFilingActivityXML SeqNum="3"><BSAID>31000055053784</BSAID><EFilingActivityErrorXML SeqNum="4"><ErrorContextText>EFilingBatchXML/Activity[1]/Party[25]/PartyIdentification[49]/OtherIssuerStateText</ErrorContextText><ErrorElementNameText>PartyIdentificationNumberText</ErrorElementNameText><ErrorLevelText>WARN</ErrorLevelText><ErrorText>The element is not recorded or does not contain a value and the PartyIdentificationTypeCode is equal to 5 (Driver’s License/State ID), 6 (Passport), 7 (Alien registration), or 999 (Other).</ErrorText><ErrorTypeCode>P05</ErrorTypeCode></EFilingActivityErrorXML><EFilingActivityErrorXML SeqNum="5"><ErrorContextText>EFilingBatchXML/Activity[1]/Party[78]/PartyName[84]/RawEntity IndividualLastName</ErrorContextText><ErrorElementNameText>RawIndividualFirstName</ErrorElementNameText><ErrorLevelText>WARN</ErrorLevelText><ErrorText>The legal name is not recorded.</ErrorText><ErrorTypeCode>P03</ErrorTypeCode></EFilingActivityErrorXML></EFilingActivityXML><EFilingActivityXML SeqNum="6"><BSAID>31000055053785</BSAID><EFilingActivityErrorXML SeqNum="7"></EFilingActivityErrorXML></EFilingActivityXML><EFilingActivityXML SeqNum="8"><BSAID>31000055053786</BSAID><EFilingActivityErrorXML SeqNum="9"></EFilingActivityErrorXML></EFilingActivityXML></EFilingSubmissionXML></EFilingBatchXML>
             application/json:
-              schema:
-                $ref: '#/components/schemas/BatchReport'
-            application/xml:
               schema:
                 $ref: '#/components/schemas/BatchReport'
         '400':
