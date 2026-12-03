@@ -1,3 +1,13 @@
+## v0.6.2 (Unreleased)
+
+FIXES
+
+- fix(batch): do not write `TotalAmount="0"` on the root element of an acknowledgement file. FinCEN acknowledgement files do not have this attribute.
+
+DOCUMENTATION
+
+- docs: `/validator` and `/reformat` accept FinCEN XML acknowledgement files. The README, the Docker page, and `openapi.yaml` tell this. `openapi.yaml` shows a batch file and an acknowledgement file as request examples, and the `/reformat` output for each file. The `/reformat` XML response has the `application/xml` content type, not `application/octet-stream`.
+
 ## v0.6.1 (Released 2026-12-02)
 
 BUILD
