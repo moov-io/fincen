@@ -1,12 +1,17 @@
-## v0.6.2 (Unreleased)
+## v0.6.2 (Released 2026-12-08)
 
 FIXES
 
-- fix(batch): do not write `TotalAmount="0"` on the root element of an acknowledgement file. FinCEN acknowledgement files do not have this attribute.
+- fix(batch): do not write `TotalAmount="0"` on the root element of an acknowledgement file. FinCEN acknowledgement files do not have this attribute (#169)
 
 DOCUMENTATION
 
-- docs: `/validator` and `/reformat` accept FinCEN XML acknowledgement files. The README, the Docker page, and `openapi.yaml` tell this. `openapi.yaml` shows a batch file and an acknowledgement file as request examples, and the `/reformat` output for each file. The `/reformat` XML response has the `application/xml` content type, not `application/octet-stream`.
+- docs: `/validator` and `/reformat` accept FinCEN XML acknowledgement files. The README, the Docker page, and `openapi.yaml` tell this. `openapi.yaml` shows a batch file and an acknowledgement file as request examples, and the `/reformat` output for each file. The `/reformat` XML response has the `application/xml` content type, not `application/octet-stream` (#169)
+
+BUILD
+
+- build: release builds set `Version` from the git tag. You do not need to change version.go for a release. Builds that do not set the version show `dev` (#168)
+- ci: Dependabot updates the GitHub Actions. Renovate updates the other dependencies (#171)
 
 ## v0.6.1 (Released 2026-12-02)
 
