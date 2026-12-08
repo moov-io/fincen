@@ -68,6 +68,8 @@ curl -F "input=@./data/samples/ctr_batch.xml" -F "generate_attrs=true" http://lo
     ...
 ```
 
+The XML output of `/reformat` does not have a `SeqNum` attribute on the root `EFilingBatchXML` element of a batch file. The official FinCEN batch schemas do not allow this attribute, so `/reformat` removes it when the input file has it. The `SeqNum` attributes on the elements in the file do not change. With `format=json`, the output keeps the root `SeqNum` value of the input file. Acknowledgement files keep the root `SeqNum` attribute.
+
 The `/validator` and `/reformat` endpoints return these HTTP status codes:
 
 | Status | Meaning |
