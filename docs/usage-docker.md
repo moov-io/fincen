@@ -77,3 +77,14 @@ The `/validator` and `/reformat` endpoints return these HTTP status codes:
 | `422` | The file was read, but it does not pass validation. The `error` field shows the problem, for example `{"error":"The TotalAmount has invalid value"}`. With `xsd=true`, the `xsd_errors` field shows each schema error. |
 
 Version v0.4.0 and earlier returned `501` for files that could not be read and for files that did not pass validation.
+
+## Acknowledgement files
+
+The `/validator` and `/reformat` endpoints also accept the XML acknowledgement files that the BSA E-Filing System sends back after you submit a batch file. The `data/samples/*_acknowledgement.xml` files are examples. For an acknowledgement file, `/validator` checks the fields of the file. `/reformat` writes the acknowledgement file without the `fc2` namespace prefix, the same as FinCEN sends it.
+
+```
+curl -F "input=@./data/samples/ctr_acknowledgement.xml" http://localhost:8206/validator
+```
+```
+{"status":"valid file"}
+```

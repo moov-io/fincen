@@ -375,3 +375,32 @@ func TestGenerateSeqNumbers(t *testing.T) {
 	require.Equal(t, fincen.SeqNumber(2), act1.ActivityAssociation.SeqNum)
 	require.Equal(t, fincen.SeqNumber(3), act1.CurrencyTransactionActivity.SeqNum)
 }
+
+func TestAcknowledgementMarshalRoundTrip(t *testing.T) {
+	for _, form := range []string{"8300", "ctr", "doep", "fbar", "sar"} {
+		t.Run(form, func(t *testing.T) {
+			buf, err := os.ReadFile(path.Join("..", "..", "data", "samples", form+"_acknowledgement.xml"))
+			require.NoError(t, err)
+
+			report, err := CreateReportWithBuffer(buf)
+			require.NoError(t, err)
+			require.NotNil(t, report.EFilingSubmissionXML)
+
+			out, err := xml.Marshal(report)
+			require.NoError(t, err)
+
+			// The root element keeps SeqNum and StatusCode, and it does not get
+			// the namespace prefix or the count attributes of a batch file.
+			require.Contains(t, string(out), `<EFilingBatchXML SeqNum="1" StatusCode="A">`)
+			require.NotContains(t, string(out), "TotalAmount")
+			require.NotContains(t, string(out), "fc2:")
+
+			again, err := CreateReportWithBuffer(out)
+			require.NoError(t, err)
+			require.Equal(t, report.SeqNum, again.SeqNum)
+			require.Equal(t, report.StatusCode, again.StatusCode)
+			require.Equal(t, report.EFilingSubmissionXML, again.EFilingSubmissionXML)
+			require.NoError(t, again.Validate())
+		})
+	}
+}

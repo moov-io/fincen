@@ -300,6 +300,11 @@ func (r EFilingBatchXML) MarshalXML(e *xml.Encoder, start xml.StartElement) erro
 		}
 	}
 
+	if r.EFilingSubmissionXML != nil && r.TotalAmount == 0 {
+		// Acknowledgement files do not have a TotalAmount attribute.
+		dummy.TotalAmount = nil
+	}
+
 	if names, ok := rootAttrNames[r.FormTypeCode]; ok {
 		// Each batch schema allows a different set of count attributes on the
 		// root element, and all of them are required, also when the value is 0.
