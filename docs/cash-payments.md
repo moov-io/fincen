@@ -10,6 +10,7 @@ menubar: docs-menu
 
 Cash Payments over $10k (FinCEN Form 8300)
 
+# Create a report
 
 Cash payments report can create using fincen go library
 
@@ -32,8 +33,70 @@ FinCEN Form 8300 XML batch acknowledgement can be created using the fincen Go li
 5. Get the XML contents from the batch XML report.
 
 # Examples
+
+Run the programs from the repository root. The write example builds a report from sample values, validates it and prints the XML. The read example parses `data/samples/8300_batch.xml` and prints it back.
+
+```
+go run ./examples/cash_payment_write
+go run ./examples/cash_payment_read
+```
+
 1. [Read](https://github.com/moov-io/fincen/tree/master/examples/cash_payment_read/main.go)
 2. [Write](https://github.com/moov-io/fincen/tree/master/examples/cash_payment_write/main.go)
+3. [Sample batch file](https://github.com/moov-io/fincen/tree/master/data/samples/8300_batch.xml)
+
+## Read, validate and regenerate attributes
+
+This program reads the sample batch file, validates it and writes it back with regenerated attributes. Run it from the repository root.
+
+```go
+package main
+
+import (
+	"encoding/xml"
+	"fmt"
+	"log"
+	"os"
+
+	"github.com/moov-io/fincen"
+	"github.com/moov-io/fincen/pkg/batch"
+)
+
+func main() {
+	buf, err := os.ReadFile("data/samples/8300_batch.xml")
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	r := batch.NewReport(fincen.Form8300)
+	if err := xml.Unmarshal(buf, r); err != nil {
+		log.Fatal(err)
+	}
+	if err := r.Validate(); err != nil {
+		log.Fatal(err)
+	}
+
+	if err := r.GenerateAttrs(); err != nil {
+		log.Fatal(err)
+	}
+	out, err := xml.MarshalIndent(r, "", "  ")
+	if err != nil {
+		log.Fatal(err)
+	}
+	fmt.Println(string(out))
+}
+```
+
+## Validate over HTTP
+
+Start the server (see [Docker](https://moov-io.github.io/fincen/usage-docker/)) and send the sample file. Add `xsd=true` to also check it against the official FinCEN batch schema.
+
+```
+curl -F "input=@./data/samples/8300_batch.xml" -F "xsd=true" http://localhost:8206/validator
+```
+```
+{"status":"valid file"}
+```
 
 # Filing
 
