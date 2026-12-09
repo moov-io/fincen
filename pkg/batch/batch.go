@@ -284,7 +284,8 @@ func (r EFilingBatchXML) MarshalXML(e *xml.Encoder, start xml.StartElement) erro
 			},
 			Value: "www.fincen.gov/base",
 		})
-		// Batch report don't support sequence number
+		// The official batch schemas do not allow SeqNum on the root element,
+		// so batch files do not write it. Acknowledgement files keep it.
 		dummy.SeqNum = 0
 		// force namespace prefix
 		start.Name.Local = "fc2:EFilingBatchXML"

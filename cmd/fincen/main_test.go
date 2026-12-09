@@ -5,6 +5,7 @@
 package main
 
 import (
+	"io"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -17,7 +18,7 @@ import (
 
 func TestReformatWritesBannerToStderr(t *testing.T) {
 	sample := filepath.Join("..", "..", "data", "samples", "ctr_batch.xml")
-	out, err := Reformat([]string{sample}, true, "xml")
+	out, err := Reformat([]string{sample}, true, "xml", io.Discard)
 	require.NoError(t, err)
 	require.True(t, strings.HasPrefix(strings.TrimSpace(string(out)), "<"))
 	require.NotContains(t, string(out), "Formatting report file")
@@ -50,8 +51,8 @@ func TestReformatCLIRedirectIsXML(t *testing.T) {
 
 func TestValidateXSD(t *testing.T) {
 	sample := filepath.Join("..", "..", "data", "samples", "sar_batch.xml")
-	require.NoError(t, Validate([]string{sample}, false))
-	require.NoError(t, Validate([]string{sample}, true))
+	require.NoError(t, Validate([]string{sample}, false, io.Discard))
+	require.NoError(t, Validate([]string{sample}, true, io.Discard))
 
 	raw, err := os.ReadFile(sample)
 	require.NoError(t, err)
@@ -59,9 +60,9 @@ func TestValidateXSD(t *testing.T) {
 	require.NoError(t, os.WriteFile(bad, []byte(strings.Replace(string(raw), ` ActivityAttachmentCount="0"`, "", 1)), 0600))
 
 	// The default validation does not check the schema.
-	require.NoError(t, Validate([]string{bad}, false))
+	require.NoError(t, Validate([]string{bad}, false, io.Discard))
 
-	err = Validate([]string{bad}, true)
+	err = Validate([]string{bad}, true, io.Discard)
 	require.ErrorContains(t, err, "official schema validation failed")
 	require.ErrorContains(t, err, "ActivityAttachmentCount")
 }
