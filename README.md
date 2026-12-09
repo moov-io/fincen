@@ -130,6 +130,8 @@ curl -F "input=@./data/samples/ctr_batch.xml" -F "generate_attrs=true" http://lo
     ...
 ```
 
+The XML output of `/reformat` does not have a `SeqNum` attribute on the root `EFilingBatchXML` element of a batch file. The official FinCEN batch schemas do not allow this attribute, so `/reformat` removes it when the input file has it. The `SeqNum` attributes on the elements in the file do not change. With `format=json`, the output keeps the root `SeqNum` value of the input file. Acknowledgement files keep the root `SeqNum` attribute.
+
 The `/validator` and `/reformat` endpoints return these HTTP status codes:
 
 | Status | Meaning |
@@ -309,6 +311,8 @@ Reformat flags:
 ./bin/fincen validate -xsd data/samples/ctr_batch.xml
 ./bin/fincen reformat -generate-attrs data/samples/ctr_batch.xml
 ```
+
+`fincen reformat` writes an XML batch file without the root `SeqNum` attribute, the same as `/reformat`. The official FinCEN batch schemas do not allow this attribute. With `-format json`, the output keeps the root `SeqNum` value.
 
 ### In-browser Fincen form parser
 Using our [in-browser utility](https://moov-io.github.io/fincen/webui/), you can instantly verify and reformat Fincen BSA forms.

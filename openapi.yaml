@@ -197,7 +197,7 @@ paths:
     post:
       tags: ['fincen report']
       summary: Convert fincen report
-      description: Read a FinCEN XML batch file, a JSON batch report, or a FinCEN XML acknowledgement file, and write it as XML or JSON.
+      description: Read a FinCEN XML batch file, a JSON batch report, or a FinCEN XML acknowledgement file, and write it as XML or JSON. The XML output of a batch file does not have the root `SeqNum` attribute, because the official FinCEN batch schemas do not allow it. The JSON output and acknowledgement files keep the root `SeqNum` value.
       operationId: reformat
       requestBody:
         content:
