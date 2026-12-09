@@ -1,17 +1,22 @@
-## v0.6.2 (Released 2026-12-08)
+## v0.6.2 (Released 2026-12-09)
 
 FIXES
 
 - fix(batch): do not write `TotalAmount="0"` on the root element of an acknowledgement file. FinCEN acknowledgement files do not have this attribute (#169)
+- fix(cmd): `fincen reformat` with flags but no file caused a panic. It now shows the usage and exits with 1, the same as `validate` (#170)
 
 DOCUMENTATION
 
 - docs: `/validator` and `/reformat` accept FinCEN XML acknowledgement files. The README, the Docker page, and `openapi.yaml` tell this. `openapi.yaml` shows a batch file and an acknowledgement file as request examples, and the `/reformat` output for each file. The `/reformat` XML response has the `application/xml` content type, not `application/octet-stream` (#169)
+- docs: each report page has runnable examples (#177)
+- docs: `reformat` removes the root `SeqNum` attribute of a batch file. The docs tell this now (#174)
 
 BUILD
 
 - build: release builds set `Version` from the git tag. You do not need to change version.go for a release. Builds that do not set the version show `dev` (#168)
 - ci: Dependabot updates the GitHub Actions. Renovate updates the other dependencies (#171)
+- chore: remove the deprecated `PreferServerCipherSuites` TLS setting from the HTTP server. Go ignores this setting, so the behavior does not change (#178)
+- test: add tests for the `fincen` commands, flags, and exit codes (#170)
 
 ## v0.6.1 (Released 2026-12-02)
 
