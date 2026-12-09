@@ -9,11 +9,11 @@ DOCUMENTATION
 
 - docs: `/validator` and `/reformat` accept FinCEN XML acknowledgement files. The README, the Docker page, and `openapi.yaml` tell this. `openapi.yaml` shows a batch file and an acknowledgement file as request examples, and the `/reformat` output for each file. The `/reformat` XML response has the `application/xml` content type, not `application/octet-stream` (#169)
 - docs: each report page has runnable examples (#177)
-- docs: `reformat` removes the root `SeqNum` attribute of a batch file. The docs tell this now (#174)
+- docs: the XML output of `reformat` does not have the root `SeqNum` attribute of a batch file. JSON output keeps the root `SeqNum` value. The docs tell this now (#174)
 
 BUILD
 
-- build: release builds set `Version` from the git tag. You do not need to change version.go for a release. Builds that do not set the version show `dev` (#168)
+- build: release builds set `Version` from the git tag. You do not need to change version.go for a release. A `go build` without `-ldflags` shows `dev`. When `VERSION` is not set, `make` builds use the nearest git tag, or `dev` when there is no tag (#168)
 - ci: Dependabot updates the GitHub Actions. Renovate updates the other dependencies (#171)
 - chore: remove the deprecated `PreferServerCipherSuites` TLS setting from the HTTP server. Go ignores this setting, so the behavior does not change (#178)
 - test: add tests for the `fincen` commands, flags, and exit codes (#170)
