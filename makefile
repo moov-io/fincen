@@ -83,13 +83,13 @@ docker-openshift:
 .PHONY: clean-integration test-integration
 
 clean-integration:
-	docker compose kill || true
-	docker compose rm -v -f || true
+	docker compose -f test/integration/docker-compose.yml down -v || true
 
+# test-integration builds the image from this checkout (tag moov/fincen:dev), starts it with
+# test/integration/docker-compose.yml, and runs the tests in ./test/integration against the server.
 test-integration: clean-integration
-	docker compose up -d
-	sleep 5
-	curl -sf http://localhost:8206/ping
+	VERSION=$(VERSION) docker compose -f test/integration/docker-compose.yml up -d --build
+	FINCEN_URL=http://127.0.0.1:8206 FINCEN_ADMIN_URL=http://127.0.0.1:8207 go test -tags integration -count=1 -v ./test/integration/
 
 release: docker AUTHORS
 	go vet ./...
