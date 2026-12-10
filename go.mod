@@ -6,7 +6,7 @@ require (
 	github.com/cB-Sigma/xsd v1.0.0
 	github.com/google/uuid v1.6.0
 	github.com/gorilla/mux v1.8.1
-	github.com/moov-io/base v0.68.4
+	github.com/moov-io/base v0.69.0
 	github.com/stretchr/testify v1.12.1
 	go.yaml.in/yaml/v4 v4.0.0
 )
