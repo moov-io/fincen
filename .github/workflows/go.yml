@@ -63,7 +63,7 @@ jobs:
 
     - name: Server logs
       if: failure()
-      run: FINCEN_IMAGE=moov/fincen:dev docker compose logs
+      run: docker compose -f test/integration/docker-compose.yml logs
 
     - name: Stop the server
       if: always()

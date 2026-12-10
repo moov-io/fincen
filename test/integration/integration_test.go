@@ -85,7 +85,7 @@ func samples(t *testing.T, pattern string) []string {
 func requireValid(t *testing.T, body []byte) {
 	t.Helper()
 	var got map[string]string
-	require.NoError(t, json.Unmarshal(body, &got))
+	require.NoError(t, json.Unmarshal(body, &got), "body: %s", short(body))
 	require.Equal(t, "valid file", got["status"])
 }
 
@@ -124,9 +124,19 @@ func post(t *testing.T, path, filename string, input []byte, fields map[string]s
 	return resp, out
 }
 
+// short limits the response body in failure messages, so that a failed test
+// does not print a full report.
+func short(body []byte) string {
+	const limit = 300
+	if len(body) > limit {
+		return string(body[:limit]) + "..."
+	}
+	return string(body)
+}
+
 func requireStatus(t *testing.T, resp *http.Response, body []byte, want int) {
 	t.Helper()
-	require.Equal(t, want, resp.StatusCode, "body: %s", body)
+	require.Equal(t, want, resp.StatusCode, "body: %s", short(body))
 }
 
 func TestPing(t *testing.T) {
@@ -224,7 +234,7 @@ func TestReformat(t *testing.T) {
 			resp, body := post(t, "/reformat", name, sample(t, name), map[string]string{"format": "json"})
 			requireStatus(t, resp, body, http.StatusOK)
 			require.Equal(t, "application/json; charset=utf-8", resp.Header.Get("Content-Type"))
-			require.True(t, json.Valid(body), "body: %s", body)
+			require.True(t, json.Valid(body), "body: %s", short(body))
 		})
 	}
 }

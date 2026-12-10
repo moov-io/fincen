@@ -1,0 +1,13 @@
+# This file is for `make test-integration` only. It builds the image from
+# the checkout as moov/fincen:dev and binds the ports to the loopback address.
+# Use docker-compose.yml in the root of the repository to run a released image.
+services:
+  fincen:
+    image: moov/fincen:dev
+    build:
+      context: ../..
+      args:
+        VERSION: ${VERSION:-dev}
+    ports:
+      - "127.0.0.1:8206:8206"
+      - "127.0.0.1:8207:8207"

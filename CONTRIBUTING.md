@@ -67,7 +67,7 @@ Run the integration tests with Docker:
 $ make test-integration
 ```
 
-This command builds the Docker image `moov/fincen:dev` from your checkout, starts it with `docker compose`, and runs the tests in `test/integration` against the server on ports 8206 and 8207. The tests send each file in `data/samples` to `/validator`, and each `*_batch.xml` file to `/reformat`. Stop the server with `make clean-integration`. To test a server at a different address, set `FINCEN_URL` and `FINCEN_ADMIN_URL` and run `go test -tags integration -count=1 ./test/integration/`.
+This command builds the Docker image `moov/fincen:dev` from your checkout, starts it with `test/integration/docker-compose.yml`, and runs the tests in `test/integration` against the server on `127.0.0.1` ports 8206 and 8207. The tests send each file in `data/samples` to `/validator`, and each `*_batch.xml` file to `/reformat`. Stop the server with `make clean-integration`. To test a server at a different address, set `FINCEN_URL` and `FINCEN_ADMIN_URL` and run `go test -tags integration -count=1 ./test/integration/`.
 
 ## Secure Coding
 
