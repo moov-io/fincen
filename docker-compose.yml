@@ -1,6 +1,12 @@
 services:
   fincen:
-    image: moov/fincen:latest
+    # FINCEN_IMAGE lets `make test-integration` use its own tag for the local build,
+    # so the build does not replace a moov/fincen:latest image that you pulled.
+    image: ${FINCEN_IMAGE:-moov/fincen:latest}
+    build:
+      context: .
+      args:
+        VERSION: ${VERSION:-dev}
     ports:
       - "8206:8206"
       - "8207:8207"
