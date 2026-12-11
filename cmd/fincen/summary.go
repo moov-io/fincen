@@ -69,23 +69,32 @@ func Validate(paths []string, useXSD bool, stderr io.Writer) error {
 	return errors.Join(err, schema.Validate(raw))
 }
 
+// Summary writes a summary of each file. It continues with the next file when
+// a file cannot be read, and returns an error when one or more files failed.
 func Summary(paths []string, stdout, stderr io.Writer) error {
 	fmt.Fprintf(stdout, "\n")
+	var errs []error
 	for _, path := range paths {
 		fmt.Fprintf(stdout, "%s\n", path)
-		summaryForm(path, stdout, stderr)
+		if err := summaryForm(path, stdout, stderr); err != nil {
+			errs = append(errs, err)
+		}
 		fmt.Fprintf(stdout, "\n")
 	}
 
-	return nil
+	return errors.Join(errs...)
 }
 
 func summaryForm(path string, stdout, stderr io.Writer) error {
 
 	r, err := batch.CreateReportWithFile(path)
 	if err != nil {
+		// CreateReportWithFile names the path only when the file cannot be opened.
+		var pathErr *os.PathError
+		if !errors.As(err, &pathErr) {
+			err = fmt.Errorf("%s: %w", path, err)
+		}
 		fmt.Fprintf(stderr, "Failed to create report from file: %v\n", err)
-		fmt.Fprintf(stderr, "Trying to summary file anyway...\n")
 		return err
 	}
 
@@ -142,6 +151,7 @@ func summaryForm(path string, stdout, stderr io.Writer) error {
 			fmt.Fprintf(stdout, "AttachmentCount\t: %v\n", 0)
 		default:
 			fmt.Fprintf(stdout, "Invalid form type code\n")
+			return fmt.Errorf("%s: invalid form type code", path)
 		}
 	}
 

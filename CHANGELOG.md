@@ -1,3 +1,14 @@
+## v0.6.3 (Unreleased)
+
+IMPROVEMENTS
+
+- fix(cmd): `fincen summary` exits with 1 when a file cannot be read or is not a report, and when a parsed file does not have a known form type. Before, it exited with 0. It still summarizes the other files.
+
+DOCUMENTATION
+
+- docs: the README Command Line section documents `go install github.com/moov-io/fincen/cmd/fincen@v0.6.2` and the `fincen-cli-*` release assets. It also documents the exit codes: 0 for success or help, 1 for an error, and 2 for an incorrect flag.
+- cmd: the help text of `fincen` lists the flags and the exit codes, and writes the flags to stdout. The help text of `fincen reformat` tells that the XML output of a batch file does not have the root `SeqNum` attribute. The help text uses "FinCEN". The message "Trying to summary file anyway..." is removed.
+
 ## v0.6.2 (Released 2026-12-09)
 
 FIXES

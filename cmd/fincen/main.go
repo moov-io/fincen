@@ -34,44 +34,48 @@ func run(args []string, stdout, stderr io.Writer) int {
 	versionFlag := mainFlags.Bool("version", false, "show version")
 
 	mainFlags.Usage = func() {
-		fmt.Fprintf(stdout, "Work seamlessly with Fincen BSA form from the command line.\n\nUsage:\n  %s <command> [flags]\n\n", programName)
+		fmt.Fprintf(stdout, "Work seamlessly with FinCEN BSA forms from the command line.\n\nUsage:\n  %s <command> [flags]\n\n", programName)
 		fmt.Fprintf(stdout, "Available commands:\n")
-		fmt.Fprintf(stdout, "  %s: display form summary \n", summaryCmd)
+		fmt.Fprintf(stdout, "  %s: display form summary\n", summaryCmd)
 		fmt.Fprintf(stdout, "  %s: validate financial report form\n", validateCmd)
 		fmt.Fprintf(stdout, "  %s: reformat financial report form\n", reformatCmd)
+		fmt.Fprintf(stdout, "\nFlags:\n")
+		printDefaults(mainFlags, stdout)
 		fmt.Fprintf(stdout, "\n")
+		printExitCodes(stdout)
 	}
 
 	summaryCommand := flag.NewFlagSet(summaryCmd, flag.ContinueOnError)
 	summaryCommand.SetOutput(stderr)
 	summaryCommand.Usage = func() {
-		fmt.Fprintf(stdout, "Display financial report form summary.\n\nUsage:\n  %s %s <files> \n\n", programName, summaryCmd)
-		summaryCommand.PrintDefaults()
-		fmt.Fprintf(stdout, "\n")
+		fmt.Fprintf(stdout, "Display financial report form summary.\n\nUsage:\n  %s %s <files>\n\n", programName, summaryCmd)
+		printExitCodes(stdout)
 	}
 
 	validateCommand := flag.NewFlagSet(validateCmd, flag.ContinueOnError)
 	validateCommand.SetOutput(stderr)
 	validateCommand.Usage = func() {
-		fmt.Fprintf(stdout, "Validate financial report form.\n\nUsage:\n  %s %s [flags] <file> \n\n", programName, validateCmd)
-		fmt.Fprintf(stdout, "Flags: \n")
-		validateCommand.PrintDefaults()
+		fmt.Fprintf(stdout, "Validate financial report form.\n\nUsage:\n  %s %s [flags] <file>\n\n", programName, validateCmd)
+		fmt.Fprintf(stdout, "Flags:\n")
+		printDefaults(validateCommand, stdout)
 		fmt.Fprintf(stdout, "\n")
+		printExitCodes(stdout)
 	}
 
 	reformatCommand := flag.NewFlagSet(reformatCmd, flag.ContinueOnError)
 	reformatCommand.SetOutput(stderr)
 	reformatCommand.Usage = func() {
-		fmt.Fprintf(stdout, "Reformat financial report form.\n\nUsage:\n  %s %s [flags] <file> \n\n", programName, reformatCmd)
-		fmt.Fprintf(stdout, "Flags: \n")
-		reformatCommand.PrintDefaults()
-		fmt.Fprintf(stdout, "\n")
+		fmt.Fprintf(stdout, "Reformat financial report form.\n\nUsage:\n  %s %s [flags] <file>\n\n", programName, reformatCmd)
+		fmt.Fprintf(stdout, "Flags:\n")
+		printDefaults(reformatCommand, stdout)
+		fmt.Fprintf(stdout, "\nThe XML output of a batch file does not have the root SeqNum attribute.\nThe JSON output keeps the root SeqNum value.\n\n")
+		printExitCodes(stdout)
 	}
 
 	validateXSD := validateCommand.Bool("xsd", false, "also validate an XML batch file against the official FinCEN batch schema")
 
-	generateAttrs := reformatCommand.Bool("generate-attrs", false, "specify to regenerate attributes")
-	formatType := reformatCommand.String("format", "xml", "specify format type (xml or json)")
+	generateAttrs := reformatCommand.Bool("generate-attrs", false, "regenerate batch attributes")
+	formatType := reformatCommand.String("format", "xml", "output format, xml or json")
 
 	if err := mainFlags.Parse(args); err != nil {
 		return flagExitCode(err)
@@ -103,7 +107,7 @@ func run(args []string, stdout, stderr io.Writer) int {
 
 		err := Summary(summaryCommand.Args(), stdout, stderr)
 		if err != nil {
-			fmt.Fprintf(stderr, "Error summary form files: %s\n", err)
+			fmt.Fprintf(stderr, "Error summarizing form files: %s\n", err)
 			return 1
 		}
 
@@ -171,6 +175,23 @@ func run(args []string, stdout, stderr io.Writer) int {
 	}
 
 	return 0
+}
+
+// printDefaults writes the flags of fs to w. The flag package writes its
+// error messages to the output of fs, which is stderr.
+func printDefaults(fs *flag.FlagSet, w io.Writer) {
+	out := fs.Output()
+	fs.SetOutput(w)
+	fs.PrintDefaults()
+	fs.SetOutput(out)
+}
+
+// printExitCodes writes the exit codes of the command to w.
+func printExitCodes(w io.Writer) {
+	fmt.Fprintf(w, "Exit codes:\n")
+	fmt.Fprintf(w, "  0: success, or help was requested\n")
+	fmt.Fprintf(w, "  1: error\n")
+	fmt.Fprintf(w, "  2: incorrect flag\n\n")
 }
 
 // flagExitCode keeps the exit codes of flag.ExitOnError: 0 for -h or -help,
