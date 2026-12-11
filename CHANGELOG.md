@@ -2,7 +2,7 @@
 
 IMPROVEMENTS
 
-- fix(cmd): `fincen summary` exits with 1 when a file cannot be read or is not a report. Before, it exited with 0. It still summarizes the other files.
+- fix(cmd): `fincen summary` exits with 1 when a file cannot be read or is not a report, and when a parsed file does not have a known form type. Before, it exited with 0. It still summarizes the other files.
 
 DOCUMENTATION
 

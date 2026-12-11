@@ -146,6 +146,7 @@ func summaryForm(path string, stdout, stderr io.Writer) error {
 			fmt.Fprintf(stdout, "AttachmentCount\t: %v\n", 0)
 		default:
 			fmt.Fprintf(stdout, "Invalid form type code\n")
+			return fmt.Errorf("%s: invalid form type code %q", path, r.FormTypeCode)
 		}
 	}
 

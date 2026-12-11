@@ -121,6 +121,15 @@ func TestRun_Summary(t *testing.T) {
 		require.NotContains(t, stderr, "Trying to summary")
 	})
 
+	t.Run("parsed file without a form type", func(t *testing.T) {
+		empty := writeTemp(t, "empty.json", "{}")
+		code, stdout, _ := runCLI(t, "summary", empty, samplePath("ctr_batch.xml"))
+		require.Equal(t, 1, code)
+		require.Contains(t, stdout, "Invalid form type code")
+		// The other files are still summarized.
+		require.Contains(t, stdout, "FinCEN Currency Transaction Report")
+	})
+
 	t.Run("missing file", func(t *testing.T) {
 		missing := filepath.Join(t.TempDir(), "missing.xml")
 		code, _, stderr := runCLI(t, "summary", missing)
