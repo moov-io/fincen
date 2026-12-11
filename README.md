@@ -275,17 +275,27 @@ func main() {
 
 ### Command Line
 
-The `fincen-<os>-amd64` asset on each [release](https://github.com/moov-io/fincen/releases/latest) is the HTTP server, not the CLI. The command-line tool lives in `cmd/fincen`. Build it from this repository, or install it with Go from current `master` until a new tagged release includes the CLI:
+The command-line tool is in `cmd/fincen`. Each [release](https://github.com/moov-io/fincen/releases/latest) publishes the command-line tool and the HTTP server as separate assets:
+
+- Command-line tool: `fincen-cli-linux-amd64`, `fincen-cli-darwin-amd64`, and `fincen-cli.exe`
+- HTTP server: `fincen-linux-amd64`, `fincen-darwin-amd64`, and `fincen.exe`
+
+The `fincen-<os>-amd64` assets and `fincen.exe` are the HTTP server, not the command-line tool. Download a `fincen-cli` asset, or install the command-line tool with Go:
 
 ```
-go install github.com/moov-io/fincen/cmd/fincen@master
+go install github.com/moov-io/fincen/cmd/fincen@v0.6.2
+
+# or, the latest release:
+go install github.com/moov-io/fincen/cmd/fincen@latest
 
 # or, from a clone of this repository:
 go build -o bin/fincen ./cmd/fincen
 ```
 
+The help text lists the commands, the flags, and the exit codes:
+
 ```
-Work seamlessly with Fincen BSA forms from the command line.
+Work seamlessly with FinCEN BSA forms from the command line.
 
 Usage:
   fincen <command> [flags]
@@ -295,15 +305,14 @@ Available commands:
   validate: validate financial report form
   reformat: reformat financial report form
 
-Validate flags:
-  -xsd
-        also validate an XML batch file against the official FinCEN batch schema
+Flags:
+  -version
+    	show version
 
-Reformat flags:
-  -generate-attrs
-        regenerate batch attributes
-  -format string
-        output format, xml or json (default "xml")
+Exit codes:
+  0: success, or help was requested
+  1: error
+  2: incorrect flag
 ```
 
 ```
@@ -311,6 +320,8 @@ Reformat flags:
 ./bin/fincen validate -xsd data/samples/ctr_batch.xml
 ./bin/fincen reformat -generate-attrs data/samples/ctr_batch.xml
 ```
+
+The exit code is 0 when the command is successful or when help is requested. The exit code is 1 when an error occurs, for example when a file cannot be read or a report is not valid. The exit code is 2 when a flag is not correct.
 
 `fincen reformat` writes an XML batch file without the root `SeqNum` attribute, the same as `/reformat`. The official FinCEN batch schemas do not allow this attribute. With `-format json`, the output keeps the root `SeqNum` value.
 

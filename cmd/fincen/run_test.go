@@ -50,6 +50,9 @@ func TestRun_Main(t *testing.T) {
 		code, stdout, _ := runCLI(t, "-h")
 		require.Equal(t, 0, code)
 		require.Contains(t, stdout, "Available commands:")
+		require.Contains(t, stdout, "-version")
+		require.Contains(t, stdout, "Exit codes:")
+		require.Contains(t, stdout, "2: incorrect flag")
 	})
 
 	t.Run("unknown flag", func(t *testing.T) {
@@ -112,8 +115,25 @@ func TestRun_Summary(t *testing.T) {
 
 	t.Run("file is not a report", func(t *testing.T) {
 		bad := writeTemp(t, "bad.xml", "not xml")
-		_, _, stderr := runCLI(t, "summary", bad)
+		code, _, stderr := runCLI(t, "summary", bad)
+		require.Equal(t, 1, code)
 		require.Contains(t, stderr, "Failed to create report from file")
+		require.NotContains(t, stderr, "Trying to summary")
+	})
+
+	t.Run("missing file", func(t *testing.T) {
+		missing := filepath.Join(t.TempDir(), "missing.xml")
+		code, _, stderr := runCLI(t, "summary", missing)
+		require.Equal(t, 1, code)
+		require.Contains(t, stderr, "opening file")
+	})
+
+	t.Run("missing file among valid files", func(t *testing.T) {
+		missing := filepath.Join(t.TempDir(), "missing.xml")
+		code, stdout, _ := runCLI(t, "summary", missing, samplePath("ctr_batch.xml"))
+		require.Equal(t, 1, code)
+		// The other files are still summarized.
+		require.Contains(t, stdout, "FinCEN Currency Transaction Report")
 	})
 }
 
@@ -134,7 +154,9 @@ func TestRun_Validate(t *testing.T) {
 		code, stdout, stderr := runCLI(t, "validate", "-h")
 		require.Equal(t, 0, code)
 		require.Contains(t, stdout, "Validate financial report form.")
-		require.Contains(t, stderr, "-xsd")
+		require.Contains(t, stdout, "-xsd")
+		require.Contains(t, stdout, "Exit codes:")
+		require.Empty(t, stderr)
 	})
 
 	t.Run("unknown flag", func(t *testing.T) {
@@ -206,8 +228,11 @@ func TestRun_Reformat(t *testing.T) {
 		code, stdout, stderr := runCLI(t, "reformat", "-h")
 		require.Equal(t, 0, code)
 		require.Contains(t, stdout, "Reformat financial report form.")
-		require.Contains(t, stderr, "-generate-attrs")
-		require.Contains(t, stderr, "-format")
+		require.Contains(t, stdout, "-generate-attrs")
+		require.Contains(t, stdout, "-format")
+		require.Contains(t, stdout, "does not have the root SeqNum attribute")
+		require.Contains(t, stdout, "Exit codes:")
+		require.Empty(t, stderr)
 	})
 
 	t.Run("unknown flag", func(t *testing.T) {
