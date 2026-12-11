@@ -137,6 +137,14 @@ func TestRun_Summary(t *testing.T) {
 		require.Contains(t, stderr, "opening file")
 	})
 
+	t.Run("parse error names the file", func(t *testing.T) {
+		// "input" is also a word in the parse error text.
+		bad := writeTemp(t, "input", "not xml")
+		code, _, stderr := runCLI(t, "summary", bad)
+		require.Equal(t, 1, code)
+		require.Contains(t, stderr, bad+": unable to parse file")
+	})
+
 	t.Run("missing file among valid files", func(t *testing.T) {
 		missing := filepath.Join(t.TempDir(), "missing.xml")
 		code, stdout, _ := runCLI(t, "summary", missing, samplePath("ctr_batch.xml"))

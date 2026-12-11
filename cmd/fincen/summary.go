@@ -90,8 +90,8 @@ func summaryForm(path string, stdout, stderr io.Writer) error {
 	r, err := batch.CreateReportWithFile(path)
 	if err != nil {
 		// CreateReportWithFile names the path only when the file cannot be opened.
-		// Add the path when the error does not have it.
-		if !strings.Contains(err.Error(), path) {
+		var pathErr *os.PathError
+		if !errors.As(err, &pathErr) {
 			err = fmt.Errorf("%s: %w", path, err)
 		}
 		fmt.Fprintf(stderr, "Failed to create report from file: %v\n", err)

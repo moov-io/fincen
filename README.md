@@ -321,7 +321,7 @@ Exit codes:
 ./bin/fincen reformat -generate-attrs data/samples/ctr_batch.xml
 ```
 
-The exit code is 0 when the command is successful or when help is requested. The exit code is 1 when an error occurs, for example when a file cannot be read or a report is not valid. The exit code is 2 when a flag is not correct. The exit codes and the help text above describe the CLI in this repository. Put the flags before the file. `validate` and `reformat` ignore the arguments that come after the file. `summary` uses each argument as a file path. The CLI of release v0.6.2 is different: `fincen summary` exits with 0 when a file cannot be read, and the help text does not list the exit codes.
+The exit code is 0 when the command is successful or when help is requested. The exit code is 1 when an error occurs, for example when a file cannot be read, or when `validate` finds that a report is not valid. `summary` and `reformat` do not validate the report. The exit code is 2 when a flag is not correct. The exit codes and the help text above describe the CLI in this repository. Put the flags before the file. `validate` and `reformat` ignore the arguments that come after the file. `summary` uses each argument as a file path. The CLI of release v0.6.2 is different: `fincen summary` exits with 0 when a file cannot be read, and the help text does not list the exit codes.
 
 `fincen reformat` writes an XML batch file without the root `SeqNum` attribute, the same as `/reformat`. The official FinCEN batch schemas do not allow this attribute. With `-format json`, the output keeps the root `SeqNum` value.
 
