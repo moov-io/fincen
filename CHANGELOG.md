@@ -1,13 +1,17 @@
-## v0.6.3 (Unreleased)
+## v0.6.3 (Released 2026-12-14)
 
-IMPROVEMENTS
+FIXES
 
-- fix(cmd): `fincen summary` exits with 1 when a file cannot be read or is not a report, and when a parsed file does not have a known form type. Before, it exited with 0. It still summarizes the other files.
+- fix(cmd): `fincen summary` exits with 1 when a file cannot be read or is not a report, and when a parsed file does not have a known form type. Before, it exited with 0. It still summarizes the other files (#182)
 
 DOCUMENTATION
 
-- docs: the README Command Line section documents `go install github.com/moov-io/fincen/cmd/fincen@v0.6.2` and the `fincen-cli-*` release assets. It also documents the exit codes: 0 for success or help, 1 for an error, and 2 for an incorrect flag.
-- cmd: the help text of `fincen` lists the flags and the exit codes, and writes the flags to stdout. The help text of `fincen reformat` tells that the XML output of a batch file does not have the root `SeqNum` attribute. The help text uses "FinCEN". The message "Trying to summary file anyway..." is removed.
+- docs: the README Command Line section documents `go install github.com/moov-io/fincen/cmd/fincen@v0.6.2` and the `fincen-cli-*` release assets. It also documents the exit codes: 0 for success or help, 1 for an error, and 2 for an incorrect flag (#182)
+- cmd: the help text of `fincen` lists the flags and the exit codes, and writes the flags to stdout. The help text of `fincen reformat` tells that the XML output of a batch file does not have the root `SeqNum` attribute. The help text uses "FinCEN". The message "Trying to summary file anyway..." is removed (#182)
+
+BUILD
+
+- ci: add integration tests in `test/integration`. The tests send the files in `data/samples` to `/validator` and `/reformat` on a running server, and check `/ping`, the admin `/live` endpoint, `xsd=true`, and the error status codes. `make test-integration` builds the image `moov/fincen:dev` from the checkout and runs the tests against it. The Go workflow has a new Integration job that runs these tests (#181)
 
 ## v0.6.2 (Released 2026-12-09)
 
