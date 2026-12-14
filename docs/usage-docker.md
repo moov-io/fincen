@@ -102,3 +102,5 @@ make docker
 This command builds `moov/fincen:<version>` from `Dockerfile` and tags it as `moov/fincen:latest`. Start it with the `docker run` command above.
 
 `make docker-openshift` builds an image from `Dockerfile.openshift` on Red Hat UBI 8 and tags it as `quay.io/moov/fincen:<version>`. This image is not published to a registry. Both images listen on the same ports and read `/configs/config.default.yml`.
+
+The admin server on port 8207 serves the health checks and the metrics. Do not expose port 8207 to the public. In OpenShift, do not make a public route for port 8207.
