@@ -68,3 +68,35 @@ jobs:
     - name: Stop the server
       if: always()
       run: make clean-integration
+
+  openshift:
+    name: Docker (OpenShift)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+    - name: Set up Go 1.x
+      uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+      with:
+        go-version: stable
+
+    - name: Check out code into the Go module directory
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        persist-credentials: false
+
+    - name: Build the OpenShift image
+      run: docker build --pull -t quay.io/moov/fincen:dev -f Dockerfile.openshift --build-arg VERSION=dev .
+
+    - name: Start the server
+      run: docker run -d --name fincen-openshift -p 127.0.0.1:8206:8206 -p 127.0.0.1:8207:8207 quay.io/moov/fincen:dev
+
+    - name: Integration tests
+      run: FINCEN_URL=http://127.0.0.1:8206 FINCEN_ADMIN_URL=http://127.0.0.1:8207 go test -tags integration -count=1 -v ./test/integration/
+
+    - name: Server logs
+      if: failure()
+      run: docker logs fincen-openshift
+
+    - name: Stop the server
+      if: always()
+      run: docker rm -f fincen-openshift || true

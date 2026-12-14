@@ -11,6 +11,7 @@ LABEL name="fincen"
 LABEL version=$VERSION
 
 COPY --from=builder /opt/app-root/src/bin/server /bin/server
+COPY --from=builder /opt/app-root/src/configs/config.default.yml /configs/config.default.yml
 
 EXPOSE 8206
 EXPOSE 8207

@@ -90,3 +90,15 @@ curl -F "input=@./data/samples/ctr_acknowledgement.xml" http://localhost:8206/va
 ```
 {"status":"valid file"}
 ```
+
+## Build the image
+
+To build the image from this repository, run:
+
+```
+make docker
+```
+
+This command builds `moov/fincen:<version>` from `Dockerfile` and tags it as `moov/fincen:latest`. Start it with the `docker run` command above.
+
+`make docker-openshift` builds an image from `Dockerfile.openshift` on Red Hat UBI 8 and tags it as `quay.io/moov/fincen:<version>`. This image is not published to a registry. Both images listen on the same ports and read `/configs/config.default.yml`.
