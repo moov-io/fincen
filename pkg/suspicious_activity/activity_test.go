@@ -200,15 +200,15 @@ func mocParties() map[string][]byte {
 	<Account SeqNum="77">
 		<AccountNumberText>1502417873</AccountNumberText>
 		<PartyAccountAssociation SeqNum="78">
-			<PartyAccountAssociationTypeCode>5</PartyAccountAssociationTypeCode>
 			<AccountClosedIndicator>Y</AccountClosedIndicator>
+			<PartyAccountAssociationTypeCode>5</PartyAccountAssociationTypeCode>
 		</PartyAccountAssociation>
 	</Account>
 	<Account SeqNum="79">
 		<AccountNumberText>5477887896</AccountNumberText>
 		<PartyAccountAssociation SeqNum="80">
-			<PartyAccountAssociationTypeCode>5</PartyAccountAssociationTypeCode>
 			<AccountClosedIndicator>Y</AccountClosedIndicator>
+			<PartyAccountAssociationTypeCode>5</PartyAccountAssociationTypeCode>
 		</PartyAccountAssociation>
 	</Account>
 </Party>`)
