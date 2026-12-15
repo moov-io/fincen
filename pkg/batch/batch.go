@@ -436,6 +436,16 @@ func (r EFilingBatchXML) generateAttrs() batchAttr {
 			// <ActivityPartyTypeCode> is equal to “33” (Subject)
 			s.PartyCount += activity.PartyCount("33")
 
+			// ActivityAttachmentCount. The count of all <Activity> elements in the batch
+			// where the <OriginalAttachmentFileName> element is recorded with a value.
+			// AttachmentCount. The count of all <OriginalAttachmentFileName> elements in
+			// the batch that contain a value. An <Activity> has at most one of them.
+			elm, ok := activity.(*suspicious_activity.ActivityType)
+			if ok && elm != nil && elm.ActivitySupportDocument != nil && elm.ActivitySupportDocument.OriginalAttachmentFileName != "" {
+				s.ActivityAttachmentCount++
+				s.AttachmentCount++
+			}
+
 		case fincen.Report114:
 			// In FBARX files, the parties with type codes 41 to 44 are children
 			// of <Account>, not of <Activity>.
@@ -479,13 +489,6 @@ func (r EFilingBatchXML) generateAttrs() batchAttr {
 		}
 
 	}
-
-	// Keep caller-supplied attrs that are not derived from Activity contents.
-	// Do not copy the counts computed above back over the computed values.
-	// Doing so made validateAttrs a no-op for those fields and left
-	// GenerateAttrs unable to fill them.
-	s.ActivityAttachmentCount = r.ActivityAttachmentCount
-	s.AttachmentCount = r.AttachmentCount
 
 	return s
 }
