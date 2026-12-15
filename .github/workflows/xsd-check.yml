@@ -1,11 +1,17 @@
 name: FinCEN Schema Check
 
 # This workflow downloads the official FinCEN schema files and compares them with data/xsd.
-# It does not run on pull requests, so changes on www.fincen.gov do not block them.
+# It runs each week and on manual start. On pull requests, it runs only when the check
+# itself changes, so a problem on www.fincen.gov does not block other pull requests.
 on:
   workflow_dispatch:
   schedule:
     - cron: "17 14 * * 1"
+  pull_request:
+    branches: [ master ]
+    paths:
+      - ".github/workflows/xsd-check.yml"
+      - "scripts/xsdcheck/**"
 
 permissions:
   contents: read
@@ -14,7 +20,7 @@ jobs:
   check-xsd:
     name: Check XSD bundle
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
     - name: Set up Go 1.x
       uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0

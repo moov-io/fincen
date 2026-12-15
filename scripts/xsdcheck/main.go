@@ -15,8 +15,9 @@
 //
 //	go run ./scripts/xsdcheck [-dir data/xsd] [-base-url https://www.fincen.gov/system/files/schema/base/]
 //
-// Exit codes: 0 when all files are the same, 1 when a file is different, missing,
-// or new, and 2 for an incorrect flag or when SHA256SUMS cannot be read.
+// Exit codes: 0 when all files have the status SAME, 1 when a file has a status
+// other than SAME (DIFFERENT, ERROR, or NEW), and 2 for an incorrect flag or when
+// SHA256SUMS cannot be read.
 //
 // This command uses the network. The normal "go test ./..." run does not call it.
 package main
@@ -48,6 +49,8 @@ const (
 	// maxFileSize is the largest schema file that the command downloads.
 	// The largest official file (BSA_XML_2.0.xsd) is less than 1 MB.
 	maxFileSize = 32 << 20
+
+	userAgent = "moov-io/fincen xsdcheck (+https://github.com/moov-io/fincen)"
 )
 
 func main() {
@@ -59,7 +62,7 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 	fset.SetOutput(stderr)
 	dir := fset.String("dir", "data/xsd", "directory with SHA256SUMS and the bundled schema files")
 	baseURL := fset.String("base-url", defaultBaseURL, "URL of the official schema directory")
-	timeout := fset.Duration("timeout", 30*time.Second, "timeout for each download")
+	timeout := fset.Duration("timeout", 20*time.Second, "timeout for each download")
 	if err := fset.Parse(args); err != nil {
 		if errors.Is(err, flag.ErrHelp) {
 			return 0
@@ -87,15 +90,14 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 	}
 
 	client := &http.Client{Timeout: *timeout}
-	results := check(ctx, client, base, sums)
-
 	failed := false
-	for _, r := range results {
+	check(ctx, client, base, sums, func(r Result) {
+		// Write each result when it is ready, so the output shows the progress.
 		fmt.Fprintln(stdout, r)
 		if r.Status != StatusSame {
 			failed = true
 		}
-	}
+	})
 	if failed {
 		fmt.Fprintf(stdout, "\nThe official schema files are different from %s. See %s/README.md to update the bundle.\n", *dir, *dir)
 		return 1
@@ -149,6 +151,9 @@ func readSums(fsys fs.FS) (map[string]string, error) {
 		if !fs.ValidPath(name) {
 			return nil, fmt.Errorf("SHA256SUMS line %d: incorrect path %q", n, name)
 		}
+		if _, ok := sums[name]; ok {
+			return nil, fmt.Errorf("SHA256SUMS line %d: %s is in the list two times", n, name)
+		}
 		sums[name] = strings.ToLower(fields[0])
 	}
 	if err := scanner.Err(); err != nil {
@@ -160,33 +165,32 @@ func readSums(fsys fs.FS) (map[string]string, error) {
 	return sums, nil
 }
 
-// check downloads each file in sums from base and returns one result for each file,
-// and one result for each new file that a downloaded file refers to.
-func check(ctx context.Context, client *http.Client, base *url.URL, sums map[string]string) []Result {
+// check downloads each file in sums from base. It calls report with one result for
+// each file, and one result for each new file that a downloaded file refers to.
+func check(ctx context.Context, client *http.Client, base *url.URL, sums map[string]string, report func(Result)) {
 	names := make([]string, 0, len(sums))
 	for name := range sums {
 		names = append(names, name)
 	}
 	sort.Strings(names)
 
-	var results []Result
 	newFiles := make(map[string]string) // new file -> file that refers to it
 	for _, name := range names {
 		bs, err := download(ctx, client, base, name)
 		if err != nil {
-			results = append(results, Result{Name: name, Status: StatusError, Detail: err.Error()})
+			report(Result{Name: name, Status: StatusError, Detail: err.Error()})
 			continue
 		}
 		got := sha256.Sum256(bs)
 		if hex.EncodeToString(got[:]) == sums[name] {
-			results = append(results, Result{Name: name, Status: StatusSame})
+			report(Result{Name: name, Status: StatusSame})
 		} else {
-			results = append(results, Result{Name: name, Status: StatusDifferent, Detail: "sha256 " + hex.EncodeToString(got[:])})
+			report(Result{Name: name, Status: StatusDifferent, Detail: "sha256 " + hex.EncodeToString(got[:])})
 		}
 
 		refs, err := references(name, bs)
 		if err != nil {
-			results = append(results, Result{Name: name, Status: StatusError, Detail: err.Error()})
+			report(Result{Name: name, Status: StatusError, Detail: err.Error()})
 			continue
 		}
 		for _, ref := range refs {
@@ -205,9 +209,8 @@ func check(ctx context.Context, client *http.Client, base *url.URL, sums map[str
 	}
 	sort.Strings(added)
 	for _, name := range added {
-		results = append(results, Result{Name: name, Status: StatusNew, Detail: "referenced by " + newFiles[name]})
+		report(Result{Name: name, Status: StatusNew, Detail: "referenced by " + newFiles[name]})
 	}
-	return results
 }
 
 func download(ctx context.Context, client *http.Client, base *url.URL, name string) ([]byte, error) {
@@ -216,6 +219,7 @@ func download(ctx context.Context, client *http.Client, base *url.URL, name stri
 	if err != nil {
 		return nil, err
 	}
+	req.Header.Set("User-Agent", userAgent)
 	resp, err := client.Do(req)
 	if err != nil {
 		return nil, err

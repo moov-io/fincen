@@ -51,6 +51,10 @@ func setup(t *testing.T, files, remote map[string]string) (string, string) {
 	require.NoError(t, os.WriteFile(filepath.Join(dir, "SHA256SUMS"), buf.Bytes(), 0o600))
 
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Header.Get("User-Agent") != userAgent {
+			http.Error(w, "missing User-Agent", http.StatusForbidden)
+			return
+		}
 		body, ok := remote[strings.TrimPrefix(r.URL.Path, "/schema/base/")]
 		if !ok {
 			http.NotFound(w, r)
@@ -158,6 +162,9 @@ func TestReadSums(t *testing.T) {
 
 	_, err = readSums(os.DirFS(write(t, sum("a")+"  ../a.xsd\n")))
 	require.ErrorContains(t, err, "incorrect path")
+
+	_, err = readSums(os.DirFS(write(t, sum("a")+"  a.xsd\n"+sum("b")+"  a.xsd\n")))
+	require.ErrorContains(t, err, "line 2: a.xsd is in the list two times")
 }
 
 // The bundled SHA256SUMS must be readable, and each file in it must exist.

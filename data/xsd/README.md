@@ -53,9 +53,9 @@ Each line of the output shows a status and a file:
 - `ERROR`: the command cannot download or read the file. For example, FinCEN removed or moved the file, or the site is not available.
 - `NEW`: an official file refers to a file that is not in the bundle. Add the file.
 
-The command exits with 0 when all files are the same, 1 when a file has a different status, and 2 for an incorrect flag or when `SHA256SUMS` cannot be read. Use `-base-url` to compare with a different location and `-timeout` to change the timeout for each download.
+The command shows each line when the check of the file is complete. It exits with 0 when all files have the status `SAME`, 1 when a file has a status other than `SAME`, and 2 for an incorrect flag or when `SHA256SUMS` cannot be read. Use `-base-url` to compare with a different location and `-timeout` to change the timeout for each download.
 
-The GitHub Actions workflow `FinCEN Schema Check` (`.github/workflows/xsd-check.yml`) runs `make check-xsd` each week and when you start it manually. It does not run on pull requests, so a problem on www.fincen.gov does not block them. When the workflow fails, look at the job output and update the bundle.
+The GitHub Actions workflow `FinCEN Schema Check` (`.github/workflows/xsd-check.yml`) runs `make check-xsd` each week and when you start it manually. On pull requests, it runs only when the pull request changes the check, so a problem on www.fincen.gov does not block other pull requests. The maintainers of this repository examine the result of the workflow. GitHub sends a failure email for a scheduled workflow only to the user who last changed the `cron` line, and stops scheduled workflows after 60 days with no repository activity. Thus also run `make check-xsd` before a release. When the check fails, look at the job output and update the bundle.
 
 The FinCEN site does not show a list of the files in the schema directory. Thus the command finds new files only when a bundled file refers to them. To find a new batch schema (for example a new form type), read the FinCEN XML user guides. `docs/efile.md` has links to them.
 
