@@ -106,6 +106,23 @@ func TestRun_Summary(t *testing.T) {
 		})
 	}
 
+	t.Run("SAR attachment counts", func(t *testing.T) {
+		raw, err := os.ReadFile(samplePath("sar_batch.xml"))
+		require.NoError(t, err)
+		withAttachment := strings.NewReplacer(
+			`ActivityAttachmentCount="0" AttachmentCount="0"`,
+			`ActivityAttachmentCount="1" AttachmentCount="1"`,
+			"</fc2:ActivityAssociation>",
+			`</fc2:ActivityAssociation><fc2:ActivitySupportDocument SeqNum="3"><fc2:OriginalAttachmentFileName>FinCEN SAR_Attachment.csv</fc2:OriginalAttachmentFileName></fc2:ActivitySupportDocument>`,
+		).Replace(string(raw))
+		path := writeTemp(t, "sar_batch.xml", withAttachment)
+
+		code, stdout, stderr := runCLI(t, "summary", path)
+		require.Equal(t, 0, code, stderr)
+		require.Contains(t, stdout, "\nActivityAttachmentCount\t: 1\n")
+		require.Contains(t, stdout, "\nAttachmentCount\t: 1\n")
+	})
+
 	t.Run("acknowledgement", func(t *testing.T) {
 		code, stdout, stderr := runCLI(t, "summary", samplePath("ctr_acknowledgement.xml"), samplePath("sar_acknowledgement.xml"))
 		require.Equal(t, 0, code, stderr)

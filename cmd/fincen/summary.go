@@ -147,8 +147,8 @@ func summaryForm(path string, stdout, stderr io.Writer) error {
 			fmt.Fprintf(stdout, "ActivityCount\t: %v\n", r.ActivityCount)
 			fmt.Fprintf(stdout, "TotalAmount\t: %v\n", r.TotalAmount)
 			fmt.Fprintf(stdout, "PartyCount\t: %v\n", r.PartyCount)
-			fmt.Fprintf(stdout, "ActivityAttachmentCount\t: %v\n", 0)
-			fmt.Fprintf(stdout, "AttachmentCount\t: %v\n", 0)
+			fmt.Fprintf(stdout, "ActivityAttachmentCount\t: %v\n", r.ActivityAttachmentCount)
+			fmt.Fprintf(stdout, "AttachmentCount\t: %v\n", r.AttachmentCount)
 		default:
 			fmt.Fprintf(stdout, "Invalid form type code\n")
 			return fmt.Errorf("%s: invalid form type code", path)
