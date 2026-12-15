@@ -1,3 +1,9 @@
+## v0.6.4 (Unreleased)
+
+BUILD
+
+- build: add `make check-xsd` (`scripts/xsdcheck`). It downloads each file in `data/xsd/SHA256SUMS` from the FinCEN schema URL and fails when a file is different from the bundled file, or when an official file refers to a file that is not in the bundle. The new FinCEN Schema Check workflow runs it each week, on manual start, and on pull requests that change the check or `data/xsd`. `data/xsd/README.md` tells how to update the bundle (#187)
+
 ## v0.6.3 (Released 2026-12-14)
 
 FIXES
