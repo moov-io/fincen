@@ -86,10 +86,10 @@ We also have Docker images for [OpenShift](https://quay.io/repository/moov/fince
 Pull & start the Docker image:
 ```
 docker pull moov/fincen:latest
-docker run -p 8206:8206 -p 8207:8207 moov/fincen:latest
+docker run -p 8206:8206 -p 127.0.0.1:8207:8207 moov/fincen:latest
 ```
 
-The HTTP server listens on `:8206`. The admin server (health probes and metrics) listens on `:8207`. The `/validator` and `/reformat` endpoints accept `multipart/form-data` with a file field named `input`.
+The HTTP server listens on `:8206`. The admin server (health probes and metrics) listens on `:8207`. The command above publishes the admin port on `127.0.0.1` only. Do not expose port 8207 to the public. The `/validator` and `/reformat` endpoints accept `multipart/form-data` with a file field named `input`.
 
 Validate a file on the HTTP server:
 ```

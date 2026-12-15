@@ -1,0 +1,13 @@
+# Files that the Docker build does not need. The build only compiles
+# ./cmd/server and copies configs/config.default.yml.
+.git
+.github
+.idea
+.env*
+bin
+tmp
+client
+docs
+coverage*
+*.out
+lint-project.sh

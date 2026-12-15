@@ -16,7 +16,7 @@ We also have Docker images for [OpenShift](https://quay.io/repository/moov/fince
 Pull & start the Docker image:
 ```
 docker pull moov/fincen:latest
-docker run -p 8206:8206 -p 8207:8207 moov/fincen:latest
+docker run -p 8206:8206 -p 127.0.0.1:8207:8207 moov/fincen:latest
 ```
 
 Check http server alive:
@@ -90,3 +90,17 @@ curl -F "input=@./data/samples/ctr_acknowledgement.xml" http://localhost:8206/va
 ```
 {"status":"valid file"}
 ```
+
+## Build the image
+
+To build the image from this repository, run:
+
+```
+make docker
+```
+
+This command builds `moov/fincen:<version>` from `Dockerfile` and tags it as `moov/fincen:latest`. Start it with the `docker run` command above.
+
+`make docker-openshift` builds an image from `Dockerfile.openshift` on Red Hat UBI 8 and tags it as `quay.io/moov/fincen:<version>`. This image is not published to a registry. Both images listen on the same ports and read `/configs/config.default.yml`.
+
+The admin server on port 8207 serves the health checks and the metrics. The `docker run` command above publishes port 8207 on `127.0.0.1` only. Do not expose port 8207 to the public. In OpenShift, do not make a public route for port 8207.
