@@ -2,7 +2,7 @@ name: FinCEN Schema Check
 
 # This workflow downloads the official FinCEN schema files and compares them with data/xsd.
 # It runs each week and on manual start. On pull requests, it runs only when the check
-# itself changes, so a problem on www.fincen.gov does not block other pull requests.
+# or the bundle changes, so a problem on www.fincen.gov does not block other pull requests.
 on:
   workflow_dispatch:
   schedule:
@@ -12,6 +12,7 @@ on:
     paths:
       - ".github/workflows/xsd-check.yml"
       - "scripts/xsdcheck/**"
+      - "data/xsd/**"
 
 permissions:
   contents: read
