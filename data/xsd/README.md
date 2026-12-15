@@ -36,14 +36,39 @@ The default `Validate()` method, the HTTP `/validator` endpoint, and `fincen val
 
 The optional package `github.com/moov-io/fincen/pkg/schema`, `/validator` with `xsd=true`, and `fincen validate -xsd` validate a batch file against these files. `embed.go` in this directory bundles the files with the module, so these checks do not use the network or `xmllint`. A file that passes schema validation can still be rejected by FinCEN, because the BSA E-Filing System also applies business rules.
 
+## Check for new official files
+
+`make check-xsd` downloads each file in `SHA256SUMS` from the source URL and compares it with the checksum in `SHA256SUMS`. It also reads the `import`, `include`, and `redefine` elements of each downloaded file and shows relative locations that are not in `SHA256SUMS`. The command uses the network. The normal `go test ./...` run does not use the network.
+
+```
+make check-xsd
+# or
+go run ./scripts/xsdcheck -dir data/xsd
+```
+
+Each line of the output shows a status and a file:
+
+- `SAME`: the official file is the same as the bundled file.
+- `DIFFERENT`: the official file has a different SHA-256 checksum. FinCEN changed the file.
+- `ERROR`: the command cannot download or read the file. For example, FinCEN removed or moved the file, or the site is not available.
+- `NEW`: an official file refers to a file that is not in the bundle. Add the file.
+
+The command exits with 0 when all files are the same, 1 when a file has a different status, and 2 for an incorrect flag or when `SHA256SUMS` cannot be read. Use `-base-url` to compare with a different location and `-timeout` to change the timeout for each download.
+
+The GitHub Actions workflow `FinCEN Schema Check` (`.github/workflows/xsd-check.yml`) runs `make check-xsd` each week and when you start it manually. It does not run on pull requests, so a problem on www.fincen.gov does not block them. When the workflow fails, look at the job output and update the bundle.
+
+The FinCEN site does not show a list of the files in the schema directory. Thus the command finds new files only when a bundled file refers to them. To find a new batch schema (for example a new form type), read the FinCEN XML user guides. `docs/efile.md` has links to them.
+
 ## Update the schemas
 
-1. Download each file from the source URL. Keep the same file names and directory layout.
-2. If a file has a new import or include, add the file. If the new location is remote, add an entry to `catalog.xml`.
-3. Update `SHA256SUMS`:
+1. Run `make check-xsd` to find the changed and new files.
+2. Download each changed or new file from the source URL. Keep the same file names and directory layout.
+3. If a file has a new import or include, add the file. If the new location is remote, add an entry to `catalog.xml`.
+4. Update `SHA256SUMS`:
 
    ```
    cd data/xsd && find . -name '*.xsd' | sed 's|^\./||' | LC_ALL=C sort | xargs sha256sum > SHA256SUMS
    ```
 
-4. Update the table in this file, then run `go test ./...`.
+5. Update the table and the "Retrieved" date in this file.
+6. Run `go test ./...` and `make check-xsd`. Make sure that the samples in `data/samples` still validate. If a change in a schema changes the rules for a form, update the library and the tests.

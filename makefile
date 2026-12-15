@@ -80,6 +80,13 @@ docker-openshift:
 	docker build --pull -t quay.io/moov/fincen:$(VERSION) -f Dockerfile.openshift --build-arg VERSION=$(VERSION) .
 	docker tag quay.io/moov/fincen:$(VERSION) quay.io/moov/fincen:latest
 
+.PHONY: check-xsd
+
+# check-xsd downloads each file in data/xsd/SHA256SUMS from the FinCEN schema URL and fails
+# when a file is different from the bundled file. It uses the network. See data/xsd/README.md.
+check-xsd:
+	go run ./scripts/xsdcheck -dir data/xsd
+
 .PHONY: clean-integration test-integration
 
 clean-integration:
