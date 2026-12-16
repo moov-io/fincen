@@ -2,7 +2,7 @@
 
 IMPROVEMENTS
 
-- service: `/validator` and `/reformat` do not accept a request body that is larger than 32 MiB (33554432 bytes). For a larger body, they return `413 Request Entity Too Large`. Before, the server had no total limit: it kept up to 32 MB of the file in memory and wrote the remaining part to temporary files. Set the `FINCEN_MAX_UPLOAD_BYTES` environment variable or `Fincen.Uploads.MaxBytes` in the config file to change the limit. In Go, use `service.WithMaxUploadBytes` with `ConfigureHandlers`
+- service: `/validator` and `/reformat` do not accept a request body that is larger than 32 MiB (33554432 bytes). For a larger body, they return `413 Request Entity Too Large`. Before, the server had no total limit: it kept up to 32 MB of the file in memory and wrote the remaining part to temporary files. Set the `FINCEN_MAX_UPLOAD_BYTES` environment variable or `Fincen.Uploads.MaxBytes` in the config file to change the limit. In Go, use `service.WithMaxUploadBytes` with `ConfigureHandlers` (#192)
 
 ## v0.6.4 (Released 2026-12-17)
 
