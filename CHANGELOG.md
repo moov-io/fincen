@@ -1,7 +1,21 @@
-## v0.6.4 (Unreleased)
+## v0.6.4 (Released 2026-12-16)
+
+FIXES
+
+- fix(sar): write `AccountClosedIndicator` before `PartyAccountAssociationTypeCode`. Before, a SAR that reports a closed subject account (Item 27e) failed the official schema with SAR error A18 (#185)
+- fix(batch): `GenerateAttrs` counts the SAR `ActivityAttachmentCount` and `AttachmentCount` root attributes from the `OriginalAttachmentFileName` values. Before, it wrote 0 for a SAR with an attachment, and `Validate()` accepted any value for these attributes. Now `Validate()` returns an error when the values in a SAR batch file are not equal to the attachments in the file. FinCEN also rejects such a file (SAR errors A13 and A14) (#189)
+- fix(cmd): `fincen summary` shows the `ActivityAttachmentCount` and `AttachmentCount` values of a SAR batch file. Before, it showed 0 (#190)
+- docker: the image from `Dockerfile.openshift` (`make docker-openshift`) builds and starts. Before, the build stopped with "error obtaining VCS status", and the image did not have `/configs/config.default.yml` (#184)
+
+DOCUMENTATION
+
+- docs: the `docker run` command in the README and the Docker page, and `docker-compose.yml`, publish the admin port 8207 on `127.0.0.1` only. The admin server serves the health checks and the metrics without authentication. Do not expose port 8207 to the public. The image does not change (#184)
+- docs: the Docker page documents `make docker` and `make docker-openshift` (#184)
 
 BUILD
 
+- ci: the Go workflow has a new "Docker (OpenShift)" job. It builds the OpenShift image, starts it, and runs the tests in `test/integration` against it (#184)
+- deps: update `github.com/moov-io/base` to v0.69.1 (#188)
 - build: add `make check-xsd` (`scripts/xsdcheck`). It downloads each file in `data/xsd/SHA256SUMS` from the FinCEN schema URL and fails when a file is different from the bundled file, or when an official file refers to a file that is not in the bundle. The new FinCEN Schema Check workflow runs it each week, on manual start, and on pull requests that change the check or `data/xsd`. `data/xsd/README.md` tells how to update the bundle (#187)
 
 ## v0.6.3 (Released 2026-12-14)
