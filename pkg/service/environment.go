@@ -60,7 +60,13 @@ func NewEnvironment(env *Environment) (*Environment, error) {
 	}
 
 	// configure custom handlers
-	ConfigureHandlers(env.PublicRouter)
+	maxUploadBytes, err := env.Config.MaxUploadBytes()
+	if err != nil {
+		return nil, err
+	}
+	if err := ConfigureHandlers(env.PublicRouter, WithMaxUploadBytes(maxUploadBytes)); err != nil {
+		return nil, err
+	}
 
 	return env, nil
 }

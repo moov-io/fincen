@@ -187,6 +187,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+        '413':
+          description: The request body is larger than the upload limit. The default limit is 32 MiB (33554432 bytes). Set FINCEN_MAX_UPLOAD_BYTES or Fincen.Uploads.MaxBytes to change it.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
         '422':
           description: The input was read, but the report does not pass validation. With xsd=true, xsd_errors shows each schema error.
           content:
@@ -439,6 +445,12 @@ paths:
                 $ref: '#/components/schemas/BatchReport'
         '400':
           description: The request is not valid multipart/form-data, the input field is missing, or the input is not an XML or JSON batch report.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '413':
+          description: The request body is larger than the upload limit. The default limit is 32 MiB (33554432 bytes). Set FINCEN_MAX_UPLOAD_BYTES or Fincen.Uploads.MaxBytes to change it.
           content:
             application/json:
               schema:

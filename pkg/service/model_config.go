@@ -10,6 +10,9 @@ type GlobalConfig struct {
 type Config struct {
 	Servers ServerConfig
 	Clients *ClientConfig
+
+	// Uploads holds the limits for the files that clients send to /validator and /reformat.
+	Uploads UploadConfig
 }
 
 // ServerConfig - Groups all the http configs for the servers and ports that get opened.
