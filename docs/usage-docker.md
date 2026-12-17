@@ -91,7 +91,7 @@ To change the limit, set the `FINCEN_MAX_UPLOAD_BYTES` environment variable to a
 docker run -p 8206:8206 -p 127.0.0.1:8207:8207 -e FINCEN_MAX_UPLOAD_BYTES=67108864 moov/fincen:latest
 ```
 
-You can also set `Fincen.Uploads.MaxBytes` in the config file that `APP_CONFIG` points to. The environment variable has priority over the config file. The server does not start when the value is not a positive number.
+You can also set `Fincen.Uploads.MaxBytes` in the config file that `APP_CONFIG` points to. The environment variable has priority over the config file. When `Fincen.Uploads.MaxBytes` is 0, the server uses the default limit. The server does not start when `Fincen.Uploads.MaxBytes` is a negative number, or when `FINCEN_MAX_UPLOAD_BYTES` is not a positive number.
 
 ## Acknowledgement files
 

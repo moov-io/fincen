@@ -11,4 +11,5 @@ fincen:
   Uploads:
     # Maximum size of a request body on /validator and /reformat, in bytes (32 MiB).
     # The FINCEN_MAX_UPLOAD_BYTES environment variable overrides this value.
+    # A value of 0 uses the default limit. A negative value stops startup.
     MaxBytes: 33554432
