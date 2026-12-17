@@ -265,6 +265,15 @@ type AddressType struct {
 	RawZIPCode            *fincen.RestrictString9   `xml:"RawZIPCode,omitempty" json:",omitempty"`
 }
 
+// stateApplies reports whether RawStateCodeText applies to the country. It applies
+// when the country is US, CA, MX or a U.S. Territory, and when the country is not recorded.
+func stateApplies(country *fincen.RestrictString2) bool {
+	if country == nil || *country == "" {
+		return true
+	}
+	return fincen.CheckInvolved(string(*country), "US", "CA", "MX", "AS", "GU", "MP", "PR", "VI", "UM")
+}
+
 func (r AddressType) fieldInclusion(typeCode string) error {
 	if r.RawCityText == nil && fincen.CheckInvolved(typeCode, PartyTransmitter, PartyForeignAccountFiler, PartyThirdPartyPreparer) {
 		return fincen.NewErrFieldRequired("RawCityText")
@@ -274,7 +283,10 @@ func (r AddressType) fieldInclusion(typeCode string) error {
 		return fincen.NewErrFieldRequired("RawCountryCodeText")
 	}
 
-	if r.RawStateCodeText == nil && fincen.CheckInvolved(typeCode, PartyTransmitter, PartyForeignAccountFiler, PartyThirdPartyPreparer) {
+	// RawStateCodeText applies only when the country is US, CA, MX or a U.S. Territory.
+	// For another country the element should not be recorded.
+	if r.RawStateCodeText == nil && fincen.CheckInvolved(typeCode, PartyTransmitter, PartyForeignAccountFiler, PartyThirdPartyPreparer) &&
+		stateApplies(r.RawCountryCodeText) {
 		return fincen.NewErrFieldRequired("RawStateCodeText")
 	}
 
@@ -365,15 +377,18 @@ type PartyIdentificationType struct {
 }
 
 func (r PartyIdentificationType) fieldInclusion(typeCode string) error {
-	if r.OtherIssuerCountryText == nil && typeCode == PartyForeignAccountFiler {
-		return fincen.NewErrFieldRequired("OtherIssuerCountryText")
+	// OtherIssuerCountryText and OtherPartyIdentificationTypeText apply only to the
+	// foreign account filer (15). A missing value is a warning in the FinCEN FBAR XML
+	// Schema User Guide, so only a value on another party type is an error.
+	if r.OtherIssuerCountryText != nil && typeCode != PartyForeignAccountFiler {
+		return fincen.NewErrFiledOmitted("OtherIssuerCountryText")
 	}
 
-	if r.OtherPartyIdentificationTypeText == nil && typeCode == PartyForeignAccountFiler {
-		return fincen.NewErrFieldRequired("OtherPartyIdentificationTypeText")
+	if r.OtherPartyIdentificationTypeText != nil && typeCode != PartyForeignAccountFiler {
+		return fincen.NewErrFiledOmitted("OtherPartyIdentificationTypeText")
 	}
 
-	if r.PartyIdentificationNumberText == nil && fincen.CheckInvolved(typeCode, PartyTransmitter, PartyForeignAccountFiler, PartyThirdPartyPreparerFirm) {
+	if r.PartyIdentificationNumberText == nil && fincen.CheckInvolved(typeCode, PartyTransmitter, PartyForeignAccountFiler, PartyThirdPartyPreparer, PartyThirdPartyPreparerFirm) {
 		return fincen.NewErrFieldRequired("PartyIdentificationNumberText")
 	}
 
@@ -459,8 +474,31 @@ func (r PartyNameType) fieldInclusion(typeCode string, individualIndicator bool)
 		return fincen.NewErrFiledOmitted("RawIndividualTitleText")
 	}
 
-	if r.RawPartyFullName == nil && fincen.CheckInvolved(typeCode, PartyTransmitter, PartyThirdPartyPreparer, PartyThirdPartyPreparerFirm) {
+	// RawPartyFullName is the legal name of the transmitter (35), the transmitter
+	// contact (37) and the third party preparer firm (56). The third party preparer (57)
+	// uses RawEntityIndividualLastName and RawIndividualFirstName. A missing
+	// RawPartyFullName on the transmitter contact (37) is only a warning (I7) in the
+	// FinCEN FBAR XML Schema User Guide, so it is not an error here.
+	if r.RawPartyFullName == nil && fincen.CheckInvolved(typeCode, PartyTransmitter, PartyThirdPartyPreparerFirm) {
 		return fincen.NewErrFieldRequired("RawPartyFullName")
+	}
+
+	// The FBAR guide rejects RawPartyFullName on the foreign account filer (15) and
+	// the third party preparer (57).
+	if r.RawPartyFullName != nil && !fincen.CheckInvolved(typeCode, PartyTransmitter, PartyTransmitterContact, PartyThirdPartyPreparerFirm) {
+		return fincen.NewErrFiledOmitted("RawPartyFullName")
+	}
+
+	// The last name or organization name is required for the foreign account filer (15)
+	// and the third party preparer (57).
+	if r.RawEntityIndividualLastName == nil && fincen.CheckInvolved(typeCode, PartyForeignAccountFiler, PartyThirdPartyPreparer) {
+		return fincen.NewErrFieldRequired("RawEntityIndividualLastName")
+	}
+
+	// The first name is required for an individual foreign account filer (15) and for
+	// the third party preparer (57).
+	if r.RawIndividualFirstName == nil && ((typeCode == PartyForeignAccountFiler && individualIndicator) || typeCode == PartyThirdPartyPreparer) {
+		return fincen.NewErrFieldRequired("RawIndividualFirstName")
 	}
 
 	return nil

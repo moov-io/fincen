@@ -1235,3 +1235,38 @@ func TestElements(t *testing.T) {
 	})
 
 }
+
+// TestPartyTypeRulesRun checks that Party.Validate sends the party type code to the
+// child elements, so the party-type rules of the child elements run.
+func TestPartyTypeRulesRun(t *testing.T) {
+	load := func(t *testing.T, code string) PartyType {
+		var party PartyType
+		require.NoError(t, xml.Unmarshal(mocParties()[code], &party))
+		require.NoError(t, party.Validate())
+		return party
+	}
+
+	t.Run("person last name on the transmitter", func(t *testing.T) {
+		party := load(t, PartyTransmitter)
+		party.PartyName[0].RawEntityIndividualLastName = fincen.Ptr(fincen.RestrictString150("Last"))
+		require.ErrorContains(t, party.Validate(), "RawEntityIndividualLastName should be omitted (PartyNameType)")
+	})
+
+	t.Run("full name on the person conducting the transaction", func(t *testing.T) {
+		party := load(t, PartyPersonConducting)
+		party.PartyName[0].RawPartyFullName = fincen.Ptr(fincen.RestrictString150("Full Name"))
+		require.ErrorContains(t, party.Validate(), "RawPartyFullName should be omitted (PartyNameType)")
+	})
+
+	t.Run("phone extension on the transmitter", func(t *testing.T) {
+		party := load(t, PartyTransmitter)
+		party.PhoneNumber.PhoneNumberExtensionText = fincen.Ptr(fincen.RestrictString6("12"))
+		require.ErrorContains(t, party.Validate(), "PhoneNumberExtensionText should be omitted (PhoneNumberType)")
+	})
+
+	t.Run("city unknown indicator on the transmitter", func(t *testing.T) {
+		party := load(t, PartyTransmitter)
+		party.Address.CityUnknownIndicator = fincen.Ptr(fincen.ValidateIndicatorNullType("Y"))
+		require.ErrorContains(t, party.Validate(), "CityUnknownIndicator should be omitted (AddressType)")
+	})
+}

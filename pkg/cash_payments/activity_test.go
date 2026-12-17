@@ -518,7 +518,13 @@ func TestElements(t *testing.T) {
 
 		c := ValidatePartyNameCodeType(fincen.IndicateLegalName)
 		sample.PartyNameTypeCode = &c
-		require.Equal(t, "The RawPartyFullName is a required field", sample.Validate(PartyPerson).Error())
+		// The legal name of the person on whose behalf the transaction was conducted
+		// is recorded in RawEntityIndividualLastName, so RawPartyFullName is not required.
+		require.NoError(t, sample.Validate(PartyPerson))
+		dba := ValidatePartyNameCodeType(fincen.IndicateDoingBusiness)
+		sample.PartyNameTypeCode = &dba
+		require.NoError(t, sample.Validate(PartyPerson))
+		sample.PartyNameTypeCode = &c
 		require.Equal(t, "The RawPartyFullName is a required field", sample.Validate(PartyTransmitterContact).Error())
 
 	})
@@ -534,9 +540,15 @@ func TestElements(t *testing.T) {
 		sample.RawCityText = &v50
 		require.Equal(t, "The RawCountryCodeText is a required field", sample.Validate(PartyTransmitter).Error())
 
-		v2 := fincen.RestrictString2("SA")
+		v2 := fincen.RestrictString2("US")
 		sample.RawCountryCodeText = &v2
 		require.Equal(t, "The RawStateCodeText is a required field", sample.Validate(PartyTransmitter).Error())
+
+		// An address in a country other than US, CA, MX or a U.S. Territory has no state.
+		fr := fincen.RestrictString2("FR")
+		sample.RawCountryCodeText = &fr
+		require.Equal(t, "The RawStreetAddress1Text is a required field", sample.Validate(PartyTransmitter).Error())
+		sample.RawCountryCodeText = &v2
 
 		v3 := fincen.RestrictString3("SA")
 		sample.RawStateCodeText = &v3
@@ -576,4 +588,46 @@ func TestElements(t *testing.T) {
 		require.Equal(t, "The CurrencyTransactionActivityDetail has invalid min & max range", sample.Validate().Error())
 	})
 
+}
+
+// TestPartyTypeRulesRun checks that Party.Validate sends the party type code to the
+// child elements, so the party-type rules of the child elements run.
+func TestPartyTypeRulesRun(t *testing.T) {
+	load := func(t *testing.T, code string) PartyType {
+		var party PartyType
+		require.NoError(t, xml.Unmarshal(mocParties()[code], &party))
+		require.NoError(t, party.Validate())
+		return party
+	}
+
+	t.Run("person on whose behalf legal name in last name", func(t *testing.T) {
+		party := load(t, PartyPerson)
+		require.NotNil(t, party.PartyName[0].RawEntityIndividualLastName)
+	})
+
+	t.Run("person on whose behalf without PartyNameTypeCode", func(t *testing.T) {
+		party := load(t, PartyPerson)
+		for _, n := range party.PartyName {
+			n.PartyNameTypeCode = nil
+		}
+		require.ErrorContains(t, party.Validate(), "PartyNameTypeCode is a required field (PartyNameType)")
+	})
+
+	t.Run("transmitter name that is not the legal name", func(t *testing.T) {
+		party := load(t, PartyTransmitter)
+		party.PartyName[0].PartyNameTypeCode = fincen.Ptr(ValidatePartyNameCodeType(fincen.IndicateDoingBusiness))
+		require.ErrorContains(t, party.Validate(), "PartyNameTypeCode has invalid value (PartyNameType)")
+	})
+
+	t.Run("transmitter address without RawCityText", func(t *testing.T) {
+		party := load(t, PartyTransmitter)
+		party.Address.RawCityText = nil
+		require.ErrorContains(t, party.Validate(), "RawCityText is a required field (AddressType)")
+	})
+
+	t.Run("business identification without number", func(t *testing.T) {
+		party := load(t, PartyBusiness)
+		party.PartyIdentification[0].PartyIdentificationNumberText = nil
+		require.ErrorContains(t, party.Validate(), "PartyIdentificationNumberText is a required field (PartyIdentificationType)")
+	})
 }

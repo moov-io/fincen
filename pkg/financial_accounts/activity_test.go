@@ -529,6 +529,21 @@ func TestElements(t *testing.T) {
 		v100 := fincen.RestrictString100("")
 		sample.RawStreetAddress1Text = &v100
 		require.Equal(t, "The RawZIPCode is a required field", sample.Validate(PartyTransmitter).Error())
+
+		// An address in a country other than US, CA, MX or a U.S. Territory has no state.
+		sample.RawStateCodeText = nil
+		v9 := fincen.RestrictString9("75008")
+		sample.RawZIPCode = &v9
+		fr := fincen.RestrictString2("FR")
+		sample.RawCountryCodeText = &fr
+		require.NoError(t, sample.Validate(PartyForeignAccountFiler))
+		require.NoError(t, sample.Validate(PartyThirdPartyPreparer))
+		us := fincen.RestrictString2("US")
+		sample.RawCountryCodeText = &us
+		require.Equal(t, "The RawStateCodeText is a required field", sample.Validate(PartyForeignAccountFiler).Error())
+		pr := fincen.RestrictString2("PR")
+		sample.RawCountryCodeText = &pr
+		require.Equal(t, "The RawStateCodeText is a required field", sample.Validate(PartyForeignAccountFiler).Error())
 	})
 
 	t.Run("AccountPartyType", func(t *testing.T) {
@@ -553,12 +568,17 @@ func TestElements(t *testing.T) {
 		require.NoError(t, sample.Validate())
 		require.NoError(t, sample.Validate("INVALID"))
 
-		require.Equal(t, "The OtherIssuerCountryText is a required field", sample.Validate(PartyForeignAccountFiler).Error())
-		v2 := fincen.RestrictString2("")
+		// OtherIssuerCountryText and OtherPartyIdentificationTypeText are conditional for the
+		// foreign account filer. A missing value is not an error.
+		require.Equal(t, "The PartyIdentificationNumberText is a required field", sample.Validate(PartyForeignAccountFiler).Error())
+		v2 := fincen.RestrictString2("MX")
 		sample.OtherIssuerCountryText = &v2
-		require.Equal(t, "The OtherPartyIdentificationTypeText is a required field", sample.Validate(PartyForeignAccountFiler).Error())
-		v50 := fincen.RestrictString50("")
+		v50 := fincen.RestrictString50("Other ID")
 		sample.OtherPartyIdentificationTypeText = &v50
+		require.Equal(t, "The OtherIssuerCountryText should be omitted", sample.Validate(PartyTransmitter).Error())
+		sample.OtherIssuerCountryText = nil
+		require.Equal(t, "The OtherPartyIdentificationTypeText should be omitted", sample.Validate(PartyThirdPartyPreparer).Error())
+		sample.OtherPartyIdentificationTypeText = nil
 		require.Equal(t, "The PartyIdentificationNumberText is a required field", sample.Validate(PartyForeignAccountFiler).Error())
 		v25 := fincen.RestrictString25("")
 		sample.PartyIdentificationNumberText = &v25
@@ -639,4 +659,106 @@ func TestElements(t *testing.T) {
 		require.Equal(t, "The RawPartyFullName should be omitted", sample.Validate("INVALID").Error())
 	})
 
+}
+
+// TestPartyTypeRulesRun checks that Party.Validate sends the party type code to the
+// child elements, so the party-type rules of the child elements run.
+func TestPartyTypeRulesRun(t *testing.T) {
+	load := func(t *testing.T, code string) PartyType {
+		var party PartyType
+		require.NoError(t, xml.Unmarshal(mocParties()[code], &party))
+		require.NoError(t, party.Validate())
+		return party
+	}
+
+	t.Run("third party preparer name in last and first name", func(t *testing.T) {
+		party := load(t, PartyThirdPartyPreparer)
+		require.Nil(t, party.PartyName.RawPartyFullName)
+		require.NotNil(t, party.PartyName.RawEntityIndividualLastName)
+	})
+
+	t.Run("third party preparer firm without RawPartyFullName", func(t *testing.T) {
+		party := load(t, PartyThirdPartyPreparerFirm)
+		party.PartyName.RawPartyFullName = nil
+		require.ErrorContains(t, party.Validate(), "RawPartyFullName is a required field (PartyNameType)")
+	})
+
+	t.Run("transmitter contact without RawPartyFullName", func(t *testing.T) {
+		// A missing RawPartyFullName on the transmitter contact (37) is only a warning (I7).
+		party := load(t, PartyTransmitterContact)
+		party.PartyName.RawPartyFullName = nil
+		require.NoError(t, party.Validate())
+	})
+
+	t.Run("filer identification with a US TIN and no issuer country", func(t *testing.T) {
+		party := load(t, PartyForeignAccountFiler)
+		for _, id := range party.PartyIdentification {
+			id.OtherIssuerCountryText = nil
+			id.OtherPartyIdentificationTypeText = nil
+		}
+		require.NoError(t, party.Validate())
+	})
+
+	t.Run("issuer country on the transmitter identification", func(t *testing.T) {
+		party := load(t, PartyTransmitter)
+		party.PartyIdentification[0].OtherIssuerCountryText = fincen.Ptr(fincen.RestrictString2("MX"))
+		require.ErrorContains(t, party.Validate(), "OtherIssuerCountryText should be omitted (PartyIdentificationType)")
+	})
+
+	t.Run("last name on the transmitter", func(t *testing.T) {
+		party := load(t, PartyTransmitter)
+		party.PartyName.RawEntityIndividualLastName = fincen.Ptr(fincen.RestrictString150("Last"))
+		require.ErrorContains(t, party.Validate(), "RawEntityIndividualLastName should be omitted (PartyNameType)")
+	})
+
+	t.Run("RawPartyFullName on the filer", func(t *testing.T) {
+		party := load(t, PartyForeignAccountFiler)
+		party.PartyName.RawPartyFullName = fincen.Ptr(fincen.RestrictString150("Full Name"))
+		require.ErrorContains(t, party.Validate(), "RawPartyFullName should be omitted (PartyNameType)")
+	})
+
+	t.Run("third party preparer without first name", func(t *testing.T) {
+		party := load(t, PartyThirdPartyPreparer)
+		party.PartyName.RawIndividualFirstName = nil
+		require.ErrorContains(t, party.Validate(), "RawIndividualFirstName is a required field (PartyNameType)")
+	})
+
+	t.Run("individual filer without first name", func(t *testing.T) {
+		party := load(t, PartyForeignAccountFiler)
+		party.PartyName.RawIndividualFirstName = nil
+		require.ErrorContains(t, party.Validate(), "RawIndividualFirstName is a required field (PartyNameType)")
+	})
+
+	t.Run("third party preparer identification without number", func(t *testing.T) {
+		party := load(t, PartyThirdPartyPreparer)
+		party.PartyIdentification[0].PartyIdentificationNumberText = nil
+		require.ErrorContains(t, party.Validate(), "PartyIdentificationNumberText is a required field (PartyIdentificationType)")
+	})
+
+	t.Run("filer and preparer without last name", func(t *testing.T) {
+		for _, code := range []string{PartyForeignAccountFiler, PartyThirdPartyPreparer} {
+			party := load(t, code)
+			party.PartyName.RawEntityIndividualLastName = nil
+			require.ErrorContains(t, party.Validate(), "RawEntityIndividualLastName is a required field (PartyNameType)")
+		}
+	})
+
+	t.Run("filer address in a country without a state code", func(t *testing.T) {
+		party := load(t, PartyForeignAccountFiler)
+		party.Address.RawStateCodeText = nil
+		party.Address.RawCountryCodeText = fincen.Ptr(fincen.RestrictString2("FR"))
+		require.NoError(t, party.Validate())
+		party.Address.RawCountryCodeText = fincen.Ptr(fincen.RestrictString2("CA"))
+		require.ErrorContains(t, party.Validate(), "RawStateCodeText is a required field (AddressType)")
+	})
+
+	t.Run("individual indicator of the filer reaches PartyName", func(t *testing.T) {
+		party := load(t, PartyForeignAccountFiler)
+		require.NotNil(t, party.FilerTypeIndividualIndicator)
+		require.NotNil(t, party.PartyName.RawIndividualFirstName)
+
+		party.FilerTypeIndividualIndicator = nil
+		party.IndividualBirthDateText = nil
+		require.ErrorContains(t, party.Validate(), "RawIndividualFirstName should be omitted (PartyNameType)")
+	})
 }
