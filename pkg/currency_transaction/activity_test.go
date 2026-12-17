@@ -942,6 +942,17 @@ func TestParty(t *testing.T) {
 }
 
 func TestElements(t *testing.T) {
+	t.Run("OrganizationClassificationTypeSubtypeType", func(t *testing.T) {
+		var sample OrganizationClassificationTypeSubtypeType
+		for _, id := range []fincen.ValidateOrganizationCodeType{0, 3, 11, 12} {
+			sample.OrganizationTypeID = id
+			require.Equal(t, "The OrganizationTypeID has invalid value", sample.Validate().Error())
+		}
+		for _, id := range []fincen.ValidateOrganizationCodeType{1, 2, 4, 5, 999} {
+			sample.OrganizationTypeID = id
+			require.NoError(t, sample.Validate())
+		}
+	})
 
 	t.Run("ActivityType", func(t *testing.T) {
 		activity := NewActivity()

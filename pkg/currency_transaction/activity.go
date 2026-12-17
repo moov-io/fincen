@@ -534,6 +534,13 @@ type OrganizationClassificationTypeSubtypeType struct {
 }
 
 func (r OrganizationClassificationTypeSubtypeType) Validate(args ...string) error {
+	// The CTR schema accepts fewer OrganizationTypeID codes than the other forms
+	switch r.OrganizationTypeID {
+	case 1, 2, 4, 5, 999:
+	default:
+		return fincen.NewErrValueInvalid("OrganizationTypeID")
+	}
+
 	return fincen.Validate(&r, args...)
 }
 
