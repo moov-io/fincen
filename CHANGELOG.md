@@ -1,4 +1,4 @@
-## v0.6.4 (Released 2026-12-16)
+## v0.6.4 (Released 2026-12-17)
 
 FIXES
 
