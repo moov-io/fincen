@@ -76,9 +76,22 @@ The `/validator` and `/reformat` endpoints return these HTTP status codes:
 |--------|---------|
 | `200` | The file is valid (`/validator`), or the reformatted report is in the response body (`/reformat`). |
 | `400` | The request is not `multipart/form-data`, the `input` field is missing, or the file is not an XML or JSON batch report. With `xsd=true`, the file is a JSON file or an acknowledgement file. |
+| `413` | The request body is larger than the upload limit. The default limit is 32 MiB (33554432 bytes). The server does not read the remaining part of the body. See [Upload size limit](#upload-size-limit). |
 | `422` | The file was read, but it does not pass validation. The `error` field shows the problem, for example `{"error":"The TotalAmount has invalid value"}`. With `xsd=true`, the `xsd_errors` field shows each schema error. |
 
 Version v0.4.0 and earlier returned `501` for files that could not be read and for files that did not pass validation.
+
+## Upload size limit
+
+The `/validator` and `/reformat` endpoints do not accept a request body that is larger than 32 MiB (33554432 bytes). For a larger body, the server returns `413` with an `error` field, for example `{"error":"request body is larger than the limit of 33554432 bytes"}`. The limit applies to the full `multipart/form-data` body. This body includes the file, the other form fields, and the multipart headers.
+
+To change the limit, set the `FINCEN_MAX_UPLOAD_BYTES` environment variable to a number of bytes:
+
+```
+docker run -p 8206:8206 -p 127.0.0.1:8207:8207 -e FINCEN_MAX_UPLOAD_BYTES=67108864 moov/fincen:latest
+```
+
+You can also set `Fincen.Uploads.MaxBytes` in the config file that `APP_CONFIG` points to. The environment variable has priority over the config file. When `Fincen.Uploads.MaxBytes` is 0, the server uses the default limit. The server does not start when `Fincen.Uploads.MaxBytes` is a negative number, or when `FINCEN_MAX_UPLOAD_BYTES` is not a positive number.
 
 ## Acknowledgement files
 

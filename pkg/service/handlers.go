@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"encoding/xml"
 	"errors"
+	"fmt"
 	"io"
 	"net/http"
 	"strconv"
@@ -33,12 +34,69 @@ type Response struct {
 	XSDErrors schema.Errors
 }
 
-// configure handlers
-func ConfigureHandlers(r *mux.Router) error {
+// HandlerOption changes how ConfigureHandlers sets up the handlers.
+type HandlerOption func(*handlerConfig)
+
+type handlerConfig struct {
+	maxUploadBytes int64
+}
+
+// WithMaxUploadBytes sets the maximum size, in bytes, of a request body on
+// /validator and /reformat. The server returns 413 Request Entity Too Large
+// for a larger body. A value of 0 or less uses DefaultMaxUploadBytes.
+func WithMaxUploadBytes(n int64) HandlerOption {
+	return func(cfg *handlerConfig) {
+		if n > 0 {
+			cfg.maxUploadBytes = n
+		}
+	}
+}
+
+// ConfigureHandlers adds the HTTP routes to r. Without options, the request
+// body on /validator and /reformat is limited to DefaultMaxUploadBytes.
+func ConfigureHandlers(r *mux.Router, opts ...HandlerOption) error {
+	cfg := handlerConfig{maxUploadBytes: DefaultMaxUploadBytes}
+	for _, opt := range opts {
+		if opt != nil {
+			opt(&cfg)
+		}
+	}
+
 	r.HandleFunc("/ping", ping).Methods("GET")
-	r.HandleFunc("/validator", validator).Methods("POST")
-	r.HandleFunc("/reformat", reformat).Methods("POST")
+	r.HandleFunc("/validator", limitUploadSize(cfg.maxUploadBytes, validator)).Methods("POST")
+	r.HandleFunc("/reformat", limitUploadSize(cfg.maxUploadBytes, reformat)).Methods("POST")
 	return nil
+}
+
+// limitUploadSize stops a request body that is larger than maxBytes.
+// The handler does not read more than maxBytes of the body.
+func limitUploadSize(maxBytes int64, next http.HandlerFunc) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		if r.ContentLength > maxBytes {
+			writeTooLarge(w, maxBytes)
+			return
+		}
+		r.Body = http.MaxBytesReader(w, r.Body, maxBytes)
+		next(w, r)
+	}
+}
+
+func writeTooLarge(w http.ResponseWriter, maxBytes int64) {
+	write(w, Response{
+		Code:    http.StatusRequestEntityTooLarge,
+		Message: fmt.Sprintf("request body is larger than the limit of %d bytes", maxBytes),
+	})
+}
+
+// writeInputError writes 413 when the request body was larger than the limit,
+// and 400 for other errors.
+func writeInputError(w http.ResponseWriter, err error) {
+	var maxErr *http.MaxBytesError
+	if errors.As(err, &maxErr) {
+		writeTooLarge(w, maxErr.Limit)
+		return
+	}
+	write(w, Response{Code: http.StatusBadRequest, Message: err.Error()})
 }
 
 // health - health check
@@ -50,7 +108,7 @@ func ping(w http.ResponseWriter, r *http.Request) {
 func validator(w http.ResponseWriter, r *http.Request) {
 	buf, err := getInputFileFromRequest(r)
 	if err != nil {
-		write(w, Response{Code: http.StatusBadRequest, Message: err.Error()})
+		writeInputError(w, err)
 		return
 	}
 
@@ -93,7 +151,7 @@ func validator(w http.ResponseWriter, r *http.Request) {
 func reformat(w http.ResponseWriter, r *http.Request) {
 	buf, err := getInputFileFromRequest(r)
 	if err != nil {
-		write(w, Response{Code: http.StatusBadRequest, Message: err.Error()})
+		writeInputError(w, err)
 		return
 	}
 

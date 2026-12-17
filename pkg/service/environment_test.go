@@ -33,3 +33,23 @@ func TestEnvironment(t *testing.T) {
 		assert.Contains(t, msg.Error(), "http: Server closed")
 	})
 }
+
+func TestEnvironment_MaxUploadBytes(t *testing.T) {
+	t.Run("default config", func(t *testing.T) {
+		t.Setenv(service.MaxUploadBytesEnv, "")
+		env, err := service.NewEnvironment(nil)
+		require.NoError(t, err)
+		t.Cleanup(env.Shutdown)
+
+		n, err := env.Config.MaxUploadBytes()
+		require.NoError(t, err)
+		require.Equal(t, service.DefaultMaxUploadBytes, n)
+		require.Equal(t, service.DefaultMaxUploadBytes, env.Config.Uploads.MaxBytes)
+	})
+
+	t.Run("incorrect environment variable", func(t *testing.T) {
+		t.Setenv(service.MaxUploadBytesEnv, "big")
+		_, err := service.NewEnvironment(nil)
+		require.ErrorContains(t, err, service.MaxUploadBytesEnv)
+	})
+}
