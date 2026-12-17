@@ -566,9 +566,14 @@ func TestElements(t *testing.T) {
 	t.Run("PhoneNumberType", func(t *testing.T) {
 		var sample PhoneNumberType
 
-		require.NoError(t, sample.Validate())
-		require.NoError(t, sample.Validate("INVALID"))
+		require.Equal(t, "The PhoneNumberText is a required field", sample.Validate().Error())
+		require.Equal(t, "The PhoneNumberText is a required field", sample.Validate("INVALID").Error())
 		require.Equal(t, "The PhoneNumberText is a required field", sample.Validate(PartyTransmitter).Error())
+
+		v16 := fincen.RestrictString16("8005551212")
+		sample.PhoneNumberText = &v16
+		require.NoError(t, sample.Validate())
+		require.NoError(t, sample.Validate(PartyTransmitter))
 	})
 
 	t.Run("PartyIdentificationType", func(t *testing.T) {

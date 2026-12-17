@@ -369,8 +369,20 @@ func (r *PartyNameType) fieldInclusion(typeCode string) error {
 	return nil
 }
 
+func (r PartyNameType) requiredFields() error {
+	// The official schema requires PartyNameTypeCode in each PartyName
+	if r.PartyNameTypeCode == nil {
+		return fincen.NewErrFieldRequired("PartyNameTypeCode")
+	}
+
+	return nil
+}
+
 func (r PartyNameType) Validate(args ...string) error {
 	if len(args) == 0 {
+		if err := r.requiredFields(); err != nil {
+			return err
+		}
 		return fincen.Validate(&r, args...)
 	}
 
@@ -379,6 +391,9 @@ func (r PartyNameType) Validate(args ...string) error {
 		return err
 	}
 
+	if err := r.requiredFields(); err != nil {
+		return err
+	}
 	return fincen.Validate(&r, args...)
 }
 
@@ -510,6 +525,11 @@ type OrganizationClassificationTypeSubtypeType struct {
 }
 
 func (r OrganizationClassificationTypeSubtypeType) Validate(args ...string) error {
+	// The official schema requires OrganizationTypeID in each OrganizationClassificationTypeSubtype
+	if r.OrganizationTypeID == nil {
+		return fincen.NewErrFieldRequired("OrganizationTypeID")
+	}
+
 	return fincen.Validate(&r, args...)
 }
 
@@ -735,6 +755,11 @@ type CyberEventIndicatorsType struct {
 }
 
 func (r CyberEventIndicatorsType) Validate(args ...string) error {
+	// The official schema requires EventValueText in each CyberEventIndicators
+	if r.EventValueText == nil {
+		return fincen.NewErrFieldRequired("EventValueText")
+	}
+
 	return fincen.Validate(&r, args...)
 }
 
