@@ -395,8 +395,24 @@ func (r PartyIdentificationType) fieldInclusion(typeCode string) error {
 	return nil
 }
 
+func (r PartyIdentificationType) requiredFields() error {
+	// The official schema requires PartyIdentificationNumberText and
+	// PartyIdentificationTypeCode in each PartyIdentification
+	if r.PartyIdentificationNumberText == nil {
+		return fincen.NewErrFieldRequired("PartyIdentificationNumberText")
+	}
+	if r.PartyIdentificationTypeCode == nil {
+		return fincen.NewErrFieldRequired("PartyIdentificationTypeCode")
+	}
+
+	return nil
+}
+
 func (r PartyIdentificationType) Validate(args ...string) error {
 	if len(args) == 0 {
+		if err := r.requiredFields(); err != nil {
+			return err
+		}
 		return fincen.Validate(&r, args...)
 	}
 
@@ -437,6 +453,9 @@ func (r PartyIdentificationType) Validate(args ...string) error {
 		}
 	}
 
+	if err := r.requiredFields(); err != nil {
+		return err
+	}
 	return fincen.Validate(&r, args...)
 }
 
@@ -629,5 +648,14 @@ type AccountPartyIdentificationType struct {
 }
 
 func (r AccountPartyIdentificationType) Validate(args ...string) error {
+	// The official schema requires PartyIdentificationNumberText and
+	// PartyIdentificationTypeCode in each PartyIdentification
+	if r.PartyIdentificationNumberText == nil {
+		return fincen.NewErrFieldRequired("PartyIdentificationNumberText")
+	}
+	if r.PartyIdentificationTypeCode == nil {
+		return fincen.NewErrFieldRequired("PartyIdentificationTypeCode")
+	}
+
 	return fincen.Validate(&r, args...)
 }

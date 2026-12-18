@@ -565,8 +565,8 @@ func TestElements(t *testing.T) {
 	t.Run("PartyIdentificationType", func(t *testing.T) {
 		var sample PartyIdentificationType
 
-		require.NoError(t, sample.Validate())
-		require.NoError(t, sample.Validate("INVALID"))
+		require.Equal(t, "The PartyIdentificationNumberText is a required field", sample.Validate().Error())
+		require.Equal(t, "The PartyIdentificationNumberText is a required field", sample.Validate("INVALID").Error())
 
 		// OtherIssuerCountryText and OtherPartyIdentificationTypeText are conditional for the
 		// foreign account filer. A missing value is not an error.
@@ -588,6 +588,29 @@ func TestElements(t *testing.T) {
 		require.Equal(t, "The PartyIdentificationTypeCode has invalid value", sample.Validate(PartyTransmitter).Error())
 		require.Equal(t, "The PartyIdentificationTypeCode has invalid value", sample.Validate(PartyThirdPartyPreparer).Error())
 		require.Equal(t, "The PartyIdentificationTypeCode has invalid value", sample.Validate(PartyThirdPartyPreparerFirm).Error())
+
+		sample.PartyIdentificationTypeCode = nil
+		require.Equal(t, "The PartyIdentificationTypeCode is a required field", sample.Validate().Error())
+		require.Equal(t, "The PartyIdentificationTypeCode is a required field", sample.Validate(PartyForeignAccountFiler).Error())
+
+		v25 = fincen.RestrictString25("123456789")
+		sample.PartyIdentificationNumberText = &v25
+		iCode = ValidateActivityPartyIdentificationCodeType("2")
+		sample.PartyIdentificationTypeCode = &iCode
+		require.NoError(t, sample.Validate())
+	})
+
+	t.Run("AccountPartyIdentificationType", func(t *testing.T) {
+		var sample AccountPartyIdentificationType
+		require.Equal(t, "The PartyIdentificationNumberText is a required field", sample.Validate().Error())
+
+		v25 := fincen.RestrictString25("123456789")
+		sample.PartyIdentificationNumberText = &v25
+		require.Equal(t, "The PartyIdentificationTypeCode is a required field", sample.Validate().Error())
+
+		iCode := ValidateAccountPartyIdentificationCodeType("2")
+		sample.PartyIdentificationTypeCode = &iCode
+		require.NoError(t, sample.Validate())
 	})
 
 	t.Run("PartyNameType", func(t *testing.T) {

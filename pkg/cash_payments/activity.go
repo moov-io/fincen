@@ -369,8 +369,20 @@ func (r PhoneNumberType) fieldInclusion(typeCode string) error {
 	return nil
 }
 
+func (r PhoneNumberType) requiredFields() error {
+	// The official schema requires PhoneNumberText in each PhoneNumber
+	if r.PhoneNumberText == nil {
+		return fincen.NewErrFieldRequired("PhoneNumberText")
+	}
+
+	return nil
+}
+
 func (r PhoneNumberType) Validate(args ...string) error {
 	if len(args) == 0 {
+		if err := r.requiredFields(); err != nil {
+			return err
+		}
 		return fincen.Validate(&r, args...)
 	}
 
@@ -379,6 +391,9 @@ func (r PhoneNumberType) Validate(args ...string) error {
 		return err
 	}
 
+	if err := r.requiredFields(); err != nil {
+		return err
+	}
 	return fincen.Validate(&r, args...)
 }
 

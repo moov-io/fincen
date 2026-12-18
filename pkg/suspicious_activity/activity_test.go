@@ -662,14 +662,35 @@ func TestElements(t *testing.T) {
 
 	t.Run("PartyNameType", func(t *testing.T) {
 		var sample PartyNameType
-		require.NoError(t, sample.Validate())
-		require.NoError(t, sample.Validate("INVALID"))
+		require.Equal(t, "The PartyNameTypeCode is a required field", sample.Validate().Error())
+		require.Equal(t, "The PartyNameTypeCode is a required field", sample.Validate("INVALID").Error())
 		require.Equal(t, "The PartyName has invalid value", sample.Validate(PartyTransmitter).Error())
 		require.Equal(t, "The PartyName has invalid value", sample.Validate(PartyFilingInstitution).Error())
 		require.Equal(t, "The PartyName has invalid value", sample.Validate(PartyFinancialInstitution).Error())
 		c := ValidatePartyNameCodeType("TEST")
 		sample.PartyNameTypeCode = &c
 		require.Equal(t, "The PartyName has invalid value", sample.Validate(PartyFinancialInstitution).Error())
+
+		c = ValidatePartyNameCodeType("AKA")
+		require.NoError(t, sample.Validate())
+	})
+
+	t.Run("OrganizationClassificationTypeSubtypeType", func(t *testing.T) {
+		var sample OrganizationClassificationTypeSubtypeType
+		require.Equal(t, "The OrganizationTypeID is a required field", sample.Validate().Error())
+
+		id := fincen.ValidateOrganizationCodeType(2)
+		sample.OrganizationTypeID = &id
+		require.NoError(t, sample.Validate())
+	})
+
+	t.Run("CyberEventIndicatorsType", func(t *testing.T) {
+		sample := CyberEventIndicatorsType{CyberEventIndicatorsTypeCode: "1"}
+		require.Equal(t, "The EventValueText is a required field", sample.Validate().Error())
+
+		v := fincen.RestrictString4000("192.0.2.1")
+		sample.EventValueText = &v
+		require.NoError(t, sample.Validate())
 	})
 
 	t.Run("AddressType", func(t *testing.T) {
