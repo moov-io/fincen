@@ -2,6 +2,7 @@
 
 FIXES
 
+- fix: `Validate()` now requires the child elements that the official FinCEN batch schema requires: SAR `PartyNameTypeCode`, SAR `OrganizationTypeID`, SAR `EventValueText`, FBAR `PartyIdentificationNumberText` and `PartyIdentificationTypeCode`, and Form 8300 `PhoneNumberText`. The CTR `OrganizationTypeID` now accepts only the CTR codes 1, 2, 4, 5, and 999. A file that passed `Validate()` or `/validator` before can now fail (#193)
 - fix: `Validate()` now sends the party type code to the `Validate(args ...string)` methods of child elements. Before, those methods ran with no arguments, so the party-type rules of `PartyName`, `Address`, `PhoneNumber`, and `PartyIdentification` did not run. The party-type rules of Form 8300, FBAR, and SAR now match the FinCEN XML Schema User Guides. A file that passed `Validate()` or `/validator` before can now fail (#194)
 
 IMPROVEMENTS
