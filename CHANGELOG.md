@@ -1,5 +1,9 @@
 ## v0.7.0 (Unreleased)
 
+FIXES
+
+- fix: `Validate()` now sends the party type code to the `Validate(args ...string)` methods of child elements. Before, those methods ran with no arguments, so the party-type rules of `PartyName`, `Address`, `PhoneNumber`, and `PartyIdentification` did not run. The party-type rules of Form 8300, FBAR, and SAR now match the FinCEN XML Schema User Guides. A file that passed `Validate()` or `/validator` before can now fail (#194)
+
 IMPROVEMENTS
 
 - service: `/validator` and `/reformat` do not accept a request body that is larger than 32 MiB (33554432 bytes). For a larger body, they return `413 Request Entity Too Large`. Before, the server had no total limit: it kept up to 32 MB of the file in memory and wrote the remaining part to temporary files. Set the `FINCEN_MAX_UPLOAD_BYTES` environment variable or `Fincen.Uploads.MaxBytes` in the config file to change the limit. In Go, use `service.WithMaxUploadBytes` with `ConfigureHandlers` (#192)

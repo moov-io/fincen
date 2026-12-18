@@ -725,3 +725,100 @@ func TestElements(t *testing.T) {
 		require.Equal(t, "The DateYYYYMMDDType has invalid value", sample.Validate().Error())
 	})
 }
+
+// TestPartyTypeRulesRun checks that Party.Validate sends the party type code to the
+// child elements, so the party-type rules of PartyName, Address, PhoneNumber and
+// PartyIdentification run.
+func TestPartyTypeRulesRun(t *testing.T) {
+	load := func(t *testing.T, code string) PartyType {
+		var party PartyType
+		require.NoError(t, xml.Unmarshal(mocParties()[code], &party))
+		require.NoError(t, party.Validate())
+		return party
+	}
+	legal := ValidatePartyNameCodeType(fincen.IndicateLegalName)
+	aka := ValidatePartyNameCodeType(fincen.IndicateKnownAs)
+	dba := ValidatePartyNameCodeType(fincen.IndicateDoingBusiness)
+
+	t.Run("subject legal name in last and first name, with AKA names", func(t *testing.T) {
+		party := load(t, PartySubject)
+		require.Equal(t, legal, *party.PartyName[0].PartyNameTypeCode)
+		require.Nil(t, party.PartyName[0].RawPartyFullName)
+		require.Equal(t, aka, *party.PartyName[1].PartyNameTypeCode)
+	})
+
+	t.Run("financial institution legal name and DBA name", func(t *testing.T) {
+		party := load(t, PartyFinancialInstitution)
+		require.Equal(t, dba, *party.PartyName[1].PartyNameTypeCode)
+	})
+
+	t.Run("financial institution legal name unknown", func(t *testing.T) {
+		party := load(t, PartyFinancialInstitution)
+		party.PartyName[0].RawPartyFullName = nil
+		require.ErrorContains(t, party.Validate(), "PartyName has invalid value (PartyNameType)")
+		party.PartyName[0].EntityLastNameUnknownIndicator = fincen.Ptr(fincen.ValidateIndicatorNullType("Y"))
+		require.NoError(t, party.Validate())
+	})
+
+	t.Run("alternate name without RawPartyFullName", func(t *testing.T) {
+		party := load(t, PartySubject)
+		party.PartyName[1].RawPartyFullName = nil
+		require.ErrorContains(t, party.Validate(), "PartyName has invalid value (PartyNameType)")
+	})
+
+	for _, code := range []string{PartyTransmitter, PartyTransmitterContact, PartyContactOffice, PartyLEContactAgency, PartyLEContactName} {
+		t.Run("legal name required "+code, func(t *testing.T) {
+			party := load(t, code)
+			party.PartyName[0].PartyNameTypeCode = &dba
+			require.ErrorContains(t, party.Validate(), "PartyName has invalid value (PartyNameType)")
+
+			party = load(t, code)
+			party.PartyName[0].RawPartyFullName = nil
+			require.ErrorContains(t, party.Validate(), "PartyName has invalid value (PartyNameType)")
+		})
+	}
+
+	t.Run("filing institution without PartyNameTypeCode", func(t *testing.T) {
+		party := load(t, PartyFilingInstitution)
+		party.PartyName[1].PartyNameTypeCode = nil
+		require.ErrorContains(t, party.Validate(), "PartyName has invalid value (PartyNameType)")
+	})
+
+	t.Run("transmitter address without RawCityText", func(t *testing.T) {
+		party := load(t, PartyTransmitter)
+		party.Address[0].RawCityText = nil
+		require.ErrorContains(t, party.Validate(), "Address has invalid value (AddressType)")
+	})
+
+	t.Run("contact office phone without PhoneNumberText", func(t *testing.T) {
+		party := load(t, PartyContactOffice)
+		party.PhoneNumber[0].PhoneNumberText = nil
+		require.ErrorContains(t, party.Validate(), "PhoneNumber has invalid value (PhoneNumberType)")
+	})
+
+	t.Run("address in a country without a state code", func(t *testing.T) {
+		for _, code := range []string{PartyTransmitter, PartyFilingInstitution} {
+			party := load(t, code)
+			party.Address[0].RawStateCodeText = nil
+			party.Address[0].RawCountryCodeText = fincen.Ptr(fincen.RestrictString2("FR"))
+			require.NoError(t, party.Validate())
+			party.Address[0].RawCountryCodeText = fincen.Ptr(fincen.RestrictString2("US"))
+			require.ErrorContains(t, party.Validate(), "Address has invalid value (AddressType)")
+		}
+	})
+
+	t.Run("financial institution TIN unknown", func(t *testing.T) {
+		party := load(t, PartyFinancialInstitution)
+		party.PartyIdentification[0].PartyIdentificationNumberText = nil
+		require.ErrorContains(t, party.Validate(), "PartyIdentification has invalid value (PartyIdentificationType)")
+		party.PartyIdentification[0].TINUnknownIndicator = fincen.Ptr(fincen.ValidateIndicatorNullType("Y"))
+		require.NoError(t, party.Validate())
+	})
+
+	t.Run("filing institution identification without number", func(t *testing.T) {
+		party := load(t, PartyFilingInstitution)
+		party.PartyIdentification[0].PartyIdentificationNumberText = nil
+		require.ErrorContains(t, party.Validate(), "PartyIdentification has invalid value (PartyIdentificationType)")
+	})
+
+}

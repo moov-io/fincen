@@ -529,3 +529,37 @@ func TestElements(t *testing.T) {
 	})
 
 }
+
+// TestPartyTypeRulesRun checks that Party.Validate sends the party type code to the
+// child elements, so the party-type rules of the child elements run.
+func TestPartyTypeRulesRun(t *testing.T) {
+	load := func(t *testing.T, code string) PartyType {
+		var party PartyType
+		require.NoError(t, xml.Unmarshal(mocParties()[code], &party))
+		require.NoError(t, party.Validate())
+		return party
+	}
+
+	t.Run("exempt party legal name in last name, with DBA name", func(t *testing.T) {
+		party := load(t, PartyExemptParty)
+		require.NotNil(t, party.PartyName[0].RawEntityIndividualLastName)
+	})
+
+	t.Run("exempt party legal name without last name", func(t *testing.T) {
+		party := load(t, PartyExemptParty)
+		party.PartyName[0].RawEntityIndividualLastName = nil
+		require.ErrorContains(t, party.Validate(), "RawEntityIndividualLastName is a required field (PartyNameType)")
+	})
+
+	t.Run("transmitter phone without PhoneNumberText", func(t *testing.T) {
+		party := load(t, PartyTransmitter)
+		party.PhoneNumber.PhoneNumberText = nil
+		require.ErrorContains(t, party.Validate(), "PhoneNumberText is a required field (PhoneNumberType)")
+	})
+
+	t.Run("transmitter address without RawCountryCodeText", func(t *testing.T) {
+		party := load(t, PartyTransmitter)
+		party.Address.RawCountryCodeText = nil
+		require.ErrorContains(t, party.Validate(), "RawCountryCodeText is a required field (AddressType)")
+	})
+}

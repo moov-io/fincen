@@ -258,12 +258,16 @@ func (r PartyNameType) fieldInclusion(typeCode string) error {
 		}
 	}
 
-	if fincen.CheckInvolved(typeCode, PartyPerson) {
-		if r.PartyNameTypeCode != nil && *r.PartyNameTypeCode != fincen.IndicateDoingBusiness {
-			if r.RawPartyFullName == nil {
-				return fincen.NewErrFieldRequired("RawPartyFullName")
-			}
-		}
+	// Person on whose behalf the transaction was conducted (23): the legal name
+	// (code L) is recorded in RawEntityIndividualLastName and the first and middle
+	// name elements, not in RawPartyFullName. The DBA name uses RawPartyFullName,
+	// but the FinCEN Form 8300 XML Schema User Guide does not reject a DBA name
+	// without it. Thus this party type has no RawPartyFullName rule here.
+
+	// PartyNameTypeCode is required for the person on whose behalf the transaction
+	// was conducted (23).
+	if typeCode == PartyPerson && r.PartyNameTypeCode == nil {
+		return fincen.NewErrFieldRequired("PartyNameTypeCode")
 	}
 
 	if fincen.CheckInvolved(typeCode, PartyBusiness) && r.RawPartyFullName == nil {
@@ -304,6 +308,15 @@ type AddressType struct {
 	RawZIPCode            *fincen.RestrictString9   `xml:"RawZIPCode,omitempty" json:",omitempty"`
 }
 
+// stateApplies reports whether RawStateCodeText applies to the country. It applies
+// when the country is US, CA, MX or a U.S. Territory, and when the country is not recorded.
+func stateApplies(country *fincen.RestrictString2) bool {
+	if country == nil || *country == "" {
+		return true
+	}
+	return fincen.CheckInvolved(string(*country), "US", "CA", "MX", "AS", "GU", "MP", "PR", "VI", "UM")
+}
+
 func (r AddressType) fieldInclusion(typeCode string) error {
 	if fincen.CheckInvolved(typeCode, PartyTransmitter) {
 		if r.RawCityText == nil {
@@ -312,7 +325,8 @@ func (r AddressType) fieldInclusion(typeCode string) error {
 		if r.RawCountryCodeText == nil {
 			return fincen.NewErrFieldRequired("RawCountryCodeText")
 		}
-		if r.RawStateCodeText == nil {
+		// RawStateCodeText applies only when the country is US, CA, MX or a U.S. Territory.
+		if r.RawStateCodeText == nil && stateApplies(r.RawCountryCodeText) {
 			return fincen.NewErrFieldRequired("RawStateCodeText")
 		}
 		if r.RawStreetAddress1Text == nil {

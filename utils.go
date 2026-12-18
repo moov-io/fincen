@@ -59,16 +59,16 @@ func validateCallbackByValue(data reflect.Value, args ...string) error {
 	if method.IsValid() {
 
 		var response []reflect.Value
-		_, ok := method.Interface().(func(args ...string))
-		if ok {
+		methodType := method.Type()
+		if methodType.IsVariadic() && methodType.NumIn() == 1 && methodType.In(0) == reflect.TypeOf([]string(nil)) {
 			var converted []reflect.Value
 			for _, arg := range args {
 				converted = append(converted, reflect.ValueOf(arg))
 			}
 			response = method.Call(converted) //nolint:forbidigo // reflect.Value.Call required for dynamic Validate hooks
+		} else {
+			response = method.Call(nil) //nolint:forbidigo // reflect.Value.Call required for dynamic Validate hooks
 		}
-
-		response = method.Call(response) //nolint:forbidigo // reflect.Value.Call required for dynamic Validate hooks
 		if len(response) > 0 {
 			err := response[0]
 			if !err.IsNil() {

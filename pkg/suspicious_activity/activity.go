@@ -324,21 +324,44 @@ type PartyNameType struct {
 }
 
 func (r *PartyNameType) fieldInclusion(typeCode string) error {
+	// The party name rules follow the FinCEN SAR XML Schema User Guide, section 4.6.1.
+	nameType := ""
+	if r.PartyNameTypeCode != nil {
+		nameType = string(*r.PartyNameTypeCode)
+	}
+
+	// Transmitter (35), transmitter contact (37), contact office (8), law enforcement
+	// contact agency (18) and law enforcement contact name (19): the legal name (code L)
+	// and RawPartyFullName are required.
 	if fincen.CheckInvolved(typeCode, PartyTransmitter, PartyTransmitterContact, PartyContactOffice, PartyLEContactAgency, PartyLEContactName) {
-		if r.PartyNameTypeCode == nil || *r.PartyNameTypeCode == fincen.IndicateLegalName || r.RawPartyFullName == nil {
+		if nameType != fincen.IndicateLegalName || r.RawPartyFullName == nil {
 			return fincen.NewErrValueInvalid("PartyName")
 		}
 	}
+
+	// Filing institution (30): the legal name (code L) or an alternate name (code AKA or DBA).
 	if typeCode == PartyFilingInstitution {
-		if r.PartyNameTypeCode == nil || r.RawPartyFullName == nil {
-			return fincen.NewErrValueInvalid("PartyName")
-		}
-	}
-	if fincen.CheckInvolved(typeCode, PartyFinancialInstitution, PartySubject) {
 		if r.PartyNameTypeCode == nil {
 			return fincen.NewErrValueInvalid("PartyName")
 		}
-		if *r.PartyNameTypeCode != fincen.IndicateLegalName || r.RawPartyFullName == nil {
+	}
+
+	// Financial institution where activity occurred (34) and subject (33): the legal name
+	// (code L) or an alternate name (code AKA or DBA). The legal name of the financial
+	// institution needs RawPartyFullName, unless the name is unknown. An alternate name
+	// needs RawPartyFullName. The legal name of the subject is recorded in
+	// RawEntityIndividualLastName and RawIndividualFirstName.
+	if fincen.CheckInvolved(typeCode, PartyFinancialInstitution, PartySubject) {
+		switch nameType {
+		case fincen.IndicateLegalName:
+			if typeCode == PartyFinancialInstitution && r.RawPartyFullName == nil && r.EntityLastNameUnknownIndicator == nil {
+				return fincen.NewErrValueInvalid("PartyName")
+			}
+		case fincen.IndicateDoingBusiness, fincen.IndicateKnownAs:
+			if r.RawPartyFullName == nil {
+				return fincen.NewErrValueInvalid("PartyName")
+			}
+		default:
 			return fincen.NewErrValueInvalid("PartyName")
 		}
 	}
@@ -374,9 +397,19 @@ type AddressType struct {
 	ZIPCodeUnknownIndicator       *fincen.ValidateIndicatorNullType `xml:"ZIPCodeUnknownIndicator,omitempty" json:",omitempty"`
 }
 
+// stateApplies reports whether RawStateCodeText applies to the country. It applies
+// when the country is US, CA, MX or a U.S. Territory, and when the country is not recorded.
+func stateApplies(country *fincen.RestrictString2) bool {
+	if country == nil || *country == "" {
+		return true
+	}
+	return fincen.CheckInvolved(string(*country), "US", "CA", "MX", "AS", "GU", "MP", "PR", "VI", "UM")
+}
+
 func (r AddressType) fieldInclusion(typeCode string) error {
 	if typeCode == PartyTransmitter || typeCode == PartyFilingInstitution {
-		if r.RawCityText == nil || r.RawCountryCodeText == nil || r.RawStateCodeText == nil ||
+		// RawStateCodeText applies only when the country is US, CA, MX or a U.S. Territory.
+		if r.RawCityText == nil || r.RawCountryCodeText == nil || (r.RawStateCodeText == nil && stateApplies(r.RawCountryCodeText)) ||
 			r.RawStreetAddress1Text == nil || r.RawZIPCode == nil {
 			return fincen.NewErrValueInvalid("Address")
 		}
@@ -443,7 +476,10 @@ type PartyIdentificationType struct {
 
 func (r PartyIdentificationType) fieldInclusion(typeCode string) error {
 	if fincen.CheckInvolved(typeCode, PartyTransmitter, PartyFilingInstitution, PartyFinancialInstitution, PartyFinancialInstitutionAccount) {
-		if r.PartyIdentificationNumberText == nil || r.PartyIdentificationTypeCode == nil {
+		// The financial institution where activity occurred (34) can declare its TIN
+		// unknown. Then PartyIdentificationNumberText is not recorded.
+		numberUnknown := typeCode == PartyFinancialInstitution && r.TINUnknownIndicator != nil
+		if (r.PartyIdentificationNumberText == nil && !numberUnknown) || r.PartyIdentificationTypeCode == nil {
 			return fincen.NewErrValueInvalid("PartyIdentification")
 		}
 	}
