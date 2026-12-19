@@ -155,6 +155,8 @@ docker run -p 8206:8206 -p 127.0.0.1:8207:8207 -e FINCEN_MAX_UPLOAD_BYTES=671088
 
 You can also set `Fincen.Uploads.MaxBytes` in the config file that `APP_CONFIG` points to. The environment variable has priority over the config file. When `Fincen.Uploads.MaxBytes` is 0, the server uses the default limit. The server does not start when `Fincen.Uploads.MaxBytes` is a negative number, or when `FINCEN_MAX_UPLOAD_BYTES` is not a positive number.
 
+The upload size limit and `FINCEN_MAX_UPLOAD_BYTES` are not in release `v0.6.4`. They are on `master` and will be in the next release after `v0.6.4`.
+
 #### Acknowledgement files
 
 The `/validator` and `/reformat` endpoints also accept the XML acknowledgement files that the BSA E-Filing System sends back after you submit a batch file. The `data/samples/*_acknowledgement.xml` files are examples. For an acknowledgement file, `/validator` checks the fields of the file. `/reformat` writes the acknowledgement file without the `fc2` namespace prefix, the same as FinCEN sends it.
@@ -207,7 +209,7 @@ The HTTP API provides `/ping`, `/validator`, and `/reformat`. There is no `/file
 
 ### Go library
 
-This project uses [Go Modules](https://go.dev/blog/using-go-modules) and Go 1.26 or newer. See [Golang's install instructions](https://golang.org/doc/install) for help setting up Go. You can download the source code and we offer [tagged and released versions](https://github.com/moov-io/fincen/releases/latest) as well. We highly recommend you use a tagged release for production once a release is cut from current `master`. The GitHub release marked Latest is older than `master`, and `go get` may resolve `v0.3.6`, which is not on the current `master` branch.
+This project uses [Go Modules](https://go.dev/blog/using-go-modules) and Go 1.26 or newer. See [Golang's install instructions](https://golang.org/doc/install) for help setting up Go. You can download the source code and we offer [tagged and released versions](https://github.com/moov-io/fincen/releases/latest) as well. We highly recommend you use a tagged release for production. The latest release is `v0.6.4`. To use this release, run `go get github.com/moov-io/fincen@v0.6.4`.
 
 ```
 git clone https://github.com/moov-io/fincen.git
@@ -296,7 +298,7 @@ The command-line tool is in `cmd/fincen`. Each [release](https://github.com/moov
 The `fincen-<os>-amd64` assets and `fincen.exe` are the HTTP server, not the command-line tool. Download a `fincen-cli` asset, or install the command-line tool with Go:
 
 ```
-go install github.com/moov-io/fincen/cmd/fincen@v0.6.2
+go install github.com/moov-io/fincen/cmd/fincen@v0.6.4
 
 # or, the latest release:
 go install github.com/moov-io/fincen/cmd/fincen@latest
@@ -390,7 +392,7 @@ Note: 32-bit platforms have known issues and are not supported.
 
 Yes please! Please review our [Contributing guide](CONTRIBUTING.md) to get started!
 
-This project uses [Go Modules](https://go.dev/blog/using-go-modules) and Go 1.26 or newer. See [Golang's install instructions](https://golang.org/doc/install) for help setting up Go. You can download the source code and we offer [tagged and released versions](https://github.com/moov-io/fincen/releases/latest) as well. We highly recommend you use a tagged release for production once a release is cut from current `master`.
+This project uses [Go Modules](https://go.dev/blog/using-go-modules) and Go 1.26 or newer. See [Golang's install instructions](https://golang.org/doc/install) for help setting up Go. You can download the source code and we offer [tagged and released versions](https://github.com/moov-io/fincen/releases/latest) as well. We highly recommend you use a tagged release for production. The latest release is `v0.6.4`.
 
 
 ## License

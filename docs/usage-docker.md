@@ -93,6 +93,8 @@ docker run -p 8206:8206 -p 127.0.0.1:8207:8207 -e FINCEN_MAX_UPLOAD_BYTES=671088
 
 You can also set `Fincen.Uploads.MaxBytes` in the config file that `APP_CONFIG` points to. The environment variable has priority over the config file. When `Fincen.Uploads.MaxBytes` is 0, the server uses the default limit. The server does not start when `Fincen.Uploads.MaxBytes` is a negative number, or when `FINCEN_MAX_UPLOAD_BYTES` is not a positive number.
 
+The upload size limit and `FINCEN_MAX_UPLOAD_BYTES` are not in release `v0.6.4`. They are on `master` and will be in the next release after `v0.6.4`.
+
 ## Acknowledgement files
 
 The `/validator` and `/reformat` endpoints also accept the XML acknowledgement files that the BSA E-Filing System sends back after you submit a batch file. The `data/samples/*_acknowledgement.xml` files are examples. For an acknowledgement file, `/validator` checks the fields of the file. `/reformat` writes the acknowledgement file without the `fc2` namespace prefix, the same as FinCEN sends it.

@@ -7,6 +7,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"math"
 	"net/http"
 	"strconv"
 
@@ -214,6 +215,17 @@ func write(w http.ResponseWriter, response Response) {
 }
 
 func getInputFileFromRequest(r *http.Request) ([]byte, error) {
+	// Keep the file parts in memory. By default, ParseMultipartForm writes a
+	// file part that is larger than 32 MiB to a temporary file in the
+	// directory that os.TempDir returns. The scratch Docker image does not
+	// have that directory, so an upload that is larger than 32 MiB fails when
+	// the upload limit is larger than 32 MiB. The request body is already
+	// limited by limitUploadSize, and the file is copied into memory below,
+	// so keeping the file part in memory does not remove a size limit.
+	if err := r.ParseMultipartForm(math.MaxInt64); err != nil {
+		return nil, err
+	}
+
 	inputFile, _, err := r.FormFile("input")
 	if err != nil {
 		return nil, err

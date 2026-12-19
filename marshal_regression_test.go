@@ -1,6 +1,7 @@
 package fincen_test
 
 import (
+	"runtime/debug"
 	"testing"
 
 	"github.com/moov-io/fincen"
@@ -78,4 +79,27 @@ func TestValidate_PassesArgumentsToChildren(t *testing.T) {
 		{"list"},
 		{"plain"},
 	}, log.calls)
+}
+
+func TestGetVersion(t *testing.T) {
+	original := fincen.Version
+	t.Cleanup(func() { fincen.Version = original })
+
+	// A release build sets Version with ldflags. GetVersion returns that value.
+	fincen.Version = "v9.9.9"
+	require.Equal(t, "v9.9.9", fincen.GetVersion())
+
+	// A build that does not set Version uses the module version from the
+	// build information when the toolchain records one.
+	fincen.Version = "dev"
+	got := fincen.GetVersion()
+	require.NotEmpty(t, got)
+
+	info, ok := debug.ReadBuildInfo()
+	require.True(t, ok)
+	if info.Main.Version != "" && info.Main.Version != "(devel)" {
+		require.Equal(t, info.Main.Version, got)
+	} else {
+		require.Equal(t, "dev", got)
+	}
 }

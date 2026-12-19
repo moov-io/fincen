@@ -82,7 +82,7 @@ func run(args []string, stdout, stderr io.Writer) int {
 	}
 
 	if *versionFlag {
-		fmt.Fprintf(stdout, "Version: %s\n\n", fincen.Version)
+		fmt.Fprintf(stdout, "Version: %s\n\n", fincen.GetVersion())
 		return 0
 	}
 

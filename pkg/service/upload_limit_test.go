@@ -10,6 +10,7 @@ import (
 	"mime/multipart"
 	"net/http"
 	"net/http/httptest"
+	"path/filepath"
 	"testing"
 
 	"github.com/gorilla/mux"
@@ -131,4 +132,31 @@ func TestConfigMaxUploadBytes(t *testing.T) {
 			require.Contains(t, err.Error(), MaxUploadBytesEnv)
 		}
 	})
+}
+
+func TestUploadAbove32MiBWithoutTempDir(t *testing.T) {
+	// The scratch Docker image has no temporary directory. Send the temporary
+	// directory to a path that does not exist, so that a file part that spills
+	// to disk fails.
+	missing := filepath.Join(t.TempDir(), "missing")
+	t.Setenv("TMPDIR", missing)
+	t.Setenv("TMP", missing)
+	t.Setenv("TEMP", missing)
+
+	valid := readSample(t, "ctr_batch.xml")
+	big := append(bytes.Repeat([]byte(" "), 33<<20), valid...)
+
+	for _, path := range []string{"/validator", "/reformat"} {
+		t.Run(path, func(t *testing.T) {
+			router := mux.NewRouter()
+			require.NoError(t, ConfigureHandlers(router, WithMaxUploadBytes(64<<20)))
+
+			body, contentType := multipartBody(t, big)
+			req := httptest.NewRequest(http.MethodPost, path, body)
+			req.Header.Set("Content-Type", contentType)
+			rec := httptest.NewRecorder()
+			router.ServeHTTP(rec, req)
+			require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
+		})
+	}
 }
