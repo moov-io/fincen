@@ -27,10 +27,11 @@ Currency transaction report can create using fincen go library
 FinCEN CTR XML batch acknowledgement can be created using the fincen Go library
 
 1. Create a [EFilingBatchXML](https://pkg.go.dev/github.com/moov-io/fincen/pkg/batch#EFilingBatchXML) with `batch.NewReport(fincen.ReportSubmission)`.
-2. Create a [EFilingSubmissionXML](https://pkg.go.dev/github.com/moov-io/fincen/pkg/batch#EFilingSubmissionXML).
+2. Create a [EFilingSubmissionXML](https://pkg.go.dev/github.com/moov-io/fincen/pkg/batch#EFilingSubmissionXML), and set it as the `EFilingSubmissionXML` field of the batch. `Validate()` fails when the batch does not have this field.
 3. Generate batch XML report attributes with `GenerateAttrs()`.
-4. Validate the batch XML report with `Validate()`.
-5. Get the XML contents from the batch XML report.
+4. Generate sequence numbers with `GenerateSeqNumbers()`. The submission and each activity have the sequence number `0` by default, and `Validate()` rejects duplicate sequence numbers.
+5. Validate the batch XML report with `Validate()`.
+6. Get the XML contents from the batch XML report.
 
 # Examples
 

@@ -209,7 +209,7 @@ The HTTP API provides `/ping`, `/validator`, and `/reformat`. There is no `/file
 
 ### Go library
 
-This project uses [Go Modules](https://go.dev/blog/using-go-modules) and Go 1.26 or newer. See [Golang's install instructions](https://golang.org/doc/install) for help setting up Go. You can download the source code and we offer [tagged and released versions](https://github.com/moov-io/fincen/releases/latest) as well. We highly recommend you use a tagged release for production. The latest release is `v0.6.4`. To use this release, run `go get github.com/moov-io/fincen@v0.6.4`.
+This project uses [Go Modules](https://go.dev/blog/using-go-modules) and Go 1.26 or newer. See [Golang's install instructions](https://golang.org/doc/install) for help setting up Go. You can download the source code and we offer [tagged and released versions](https://github.com/moov-io/fincen/releases/latest) as well. We highly recommend you use a tagged release for production. The latest release is `v0.6.4`. To use this release, run `go get github.com/moov-io/fincen@v0.6.4`. `master` also has validation fixes that are not in `v0.6.4` (see the unreleased section of the [CHANGELOG](https://github.com/moov-io/fincen/blob/master/CHANGELOG.md)).
 
 ```
 git clone https://github.com/moov-io/fincen.git
@@ -393,7 +393,7 @@ Note: 32-bit platforms have known issues and are not supported.
 Yes please! Please review our [Contributing guide](CONTRIBUTING.md) to get started!
 
 This project uses [Go Modules](https://go.dev/blog/using-go-modules) and Go 1.26 or newer. See [Golang's install instructions](https://golang.org/doc/install) for help setting up Go. You can download the source code and we offer [tagged and released versions](https://github.com/moov-io/fincen/releases/latest) as well. We highly recommend you use a tagged release for production. The latest release is `v0.6.4`.
-
+`master` also has validation fixes that are not in `v0.6.4` (see the unreleased section of the [CHANGELOG](https://github.com/moov-io/fincen/blob/master/CHANGELOG.md)).
 
 ## License
 

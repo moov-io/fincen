@@ -17,8 +17,8 @@ var Version = "dev"
 // GetVersion returns the version of fincen. When Version is "dev" and the
 // binary has module information, for example a binary from
 // "go install github.com/moov-io/fincen/cmd/fincen@vX.Y.Z", GetVersion returns
-// the module version. A build from a source checkout returns the version that
-// the Go toolchain records for the checkout.
+// the module version of fincen. A build from a source checkout returns the
+// version that the Go toolchain records for the checkout.
 func GetVersion() string {
 	if Version != "dev" {
 		return Version
@@ -27,15 +27,39 @@ func GetVersion() string {
 	if !ok {
 		return Version
 	}
-	return versionFromBuildInfo(Version, info.Main.Version)
+	return versionFromBuildInfo(Version, info)
 }
 
-func versionFromBuildInfo(version, mainVersion string) string {
-	if version != "dev" {
+const modulePath = "github.com/moov-io/fincen"
+
+// versionFromBuildInfo returns the module version of fincen from the build
+// information. When the main module is not fincen, it uses the version of
+// fincen in the dependencies.
+func versionFromBuildInfo(version string, info *debug.BuildInfo) string {
+	if version != "dev" || info == nil {
 		return version
 	}
-	if mainVersion == "" || mainVersion == "(devel)" {
+
+	moduleVersion := ""
+	if info.Main.Path == modulePath {
+		moduleVersion = info.Main.Version
+	} else {
+		for _, dep := range info.Deps {
+			if dep == nil {
+				continue
+			}
+			if dep.Path == modulePath || (dep.Replace != nil && dep.Replace.Path == modulePath) {
+				moduleVersion = dep.Version
+				if dep.Replace != nil {
+					// A replacement with a local directory has no version.
+					moduleVersion = dep.Replace.Version
+				}
+				break
+			}
+		}
+	}
+	if moduleVersion == "" || moduleVersion == "(devel)" {
 		return version
 	}
-	return mainVersion
+	return moduleVersion
 }
