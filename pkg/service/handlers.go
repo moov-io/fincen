@@ -2,6 +2,7 @@ package service
 
 import (
 	"bytes"
+	"context"
 	"encoding/json"
 	"encoding/xml"
 	"errors"
@@ -68,10 +69,24 @@ func ConfigureHandlers(r *mux.Router, opts ...HandlerOption) error {
 	return nil
 }
 
+// uploadLimitKey is the context key of the upload limit of a request.
+type uploadLimitKey struct{}
+
+// uploadLimitFromContext returns the upload limit that limitUploadSize set
+// for the request. It returns DefaultMaxUploadBytes when the request has no
+// upload limit.
+func uploadLimitFromContext(ctx context.Context) int64 {
+	if n, ok := ctx.Value(uploadLimitKey{}).(int64); ok && n > 0 {
+		return n
+	}
+	return DefaultMaxUploadBytes
+}
+
 // limitUploadSize stops a request body that is larger than maxBytes.
 // The handler does not read more than maxBytes of the body.
 func limitUploadSize(maxBytes int64, next http.HandlerFunc) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
+		r = r.WithContext(context.WithValue(r.Context(), uploadLimitKey{}, maxBytes))
 		if r.ContentLength > maxBytes {
 			writeTooLarge(w, maxBytes)
 			return
@@ -214,6 +229,18 @@ func write(w http.ResponseWriter, response Response) {
 }
 
 func getInputFileFromRequest(r *http.Request) ([]byte, error) {
+	// Keep the file parts in memory. By default, ParseMultipartForm writes a
+	// file part that is larger than 32 MiB to a temporary file in the
+	// directory that os.TempDir returns. The scratch Docker image does not
+	// have that directory, so an upload that is larger than 32 MiB fails when
+	// the upload limit is larger than 32 MiB. Use the upload limit of the
+	// request as the memory limit. limitUploadSize rejects a request body
+	// that is larger than this limit, so the file part stays in memory. The
+	// file is copied into memory below.
+	if err := r.ParseMultipartForm(uploadLimitFromContext(r.Context())); err != nil {
+		return nil, err
+	}
+
 	inputFile, _, err := r.FormFile("input")
 	if err != nil {
 		return nil, err

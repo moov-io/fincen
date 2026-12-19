@@ -404,3 +404,29 @@ func TestAcknowledgementMarshalRoundTrip(t *testing.T) {
 		})
 	}
 }
+
+// TestCreateAcknowledgementFollowsDocs follows the steps in the
+// "Create an acknowledgement" section of the docs.
+func TestCreateAcknowledgementFollowsDocs(t *testing.T) {
+	report := NewReport(fincen.ReportSubmission)
+	report.EFilingSubmissionXML = &EFilingSubmissionXML{
+		StatusCode: "A",
+		EFilingActivityXML: []EFilingActivityXML{
+			{BSAID: "31000000000001"},
+			{BSAID: "31000000000002"},
+		},
+	}
+
+	require.NoError(t, report.GenerateAttrs())
+
+	// Without sequence numbers, the submission and the activities have the
+	// sequence number 0, and Validate rejects the duplicates.
+	require.Error(t, report.Validate())
+
+	require.NoError(t, report.GenerateSeqNumbers())
+	require.NoError(t, report.Validate())
+
+	out, err := xml.Marshal(report)
+	require.NoError(t, err)
+	require.Contains(t, string(out), `<EFilingBatchXML StatusCode="A">`)
+}

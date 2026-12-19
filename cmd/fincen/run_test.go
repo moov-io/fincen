@@ -300,3 +300,9 @@ func TestRun_Reformat(t *testing.T) {
 		require.Contains(t, stderr, "Failed formatting file")
 	})
 }
+
+func TestRun_VersionUsesBuildInfo(t *testing.T) {
+	code, stdout, _ := runCLI(t, "-version")
+	require.Equal(t, 0, code)
+	require.Equal(t, "Version: "+fincen.GetVersion()+"\n\n", stdout)
+}
