@@ -1,4 +1,4 @@
-## v0.7.0 (Unreleased)
+## v0.7.0 (Released 2026-12-22)
 
 FIXES
 
@@ -8,6 +8,17 @@ FIXES
 IMPROVEMENTS
 
 - service: `/validator` and `/reformat` do not accept a request body that is larger than 32 MiB (33554432 bytes). For a larger body, they return `413 Request Entity Too Large`. Before, the server had no total limit: it kept up to 32 MB of the file in memory and wrote the remaining part to temporary files. Set the `FINCEN_MAX_UPLOAD_BYTES` environment variable or `Fincen.Uploads.MaxBytes` in the config file to change the limit. In Go, use `service.WithMaxUploadBytes` with `ConfigureHandlers` (#192)
+- service: the service parses multipart uploads in memory, and it uses the upload limit as the memory limit of the multipart parser. The CLI `-version` flag and the new `GetVersion()` function use the module version from the build information when the build does not set the version (#196)
+
+DOCUMENTATION
+
+- docs: the README and the Go library docs name v0.6.4 as the latest release, and they say that master has validation fixes that are not in v0.6.4. The acknowledgement steps use `fincen.ReportSubmission`. The Docker link in `docs/index.md` uses the `/fincen` path (#196)
+
+BUILD
+
+- deps: update `github.com/moov-io/base` to v0.69.3 (#195, #200)
+- deps: update `rubyzip` to v3.9.0 and other documentation dependencies (#197, #199)
+- ci: update GitHub Actions workflow dependencies (#198)
 
 ## v0.6.4 (Released 2026-12-17)
 
