@@ -228,7 +228,7 @@ func (r RestrictString20) Validate() error {
 // Must match the pattern ([0-1][0-9]|(2[0-3])):[0-5][0-9]:[0-5][0-9]|
 type ValidateTimeDataOrBlankType string
 
-var timeDataOrBlankTypeRegex = regexp.MustCompile(`([0-1][0-9]|(2[0-3])):[0-5][0-9]:[0-5][0-9]|`)
+var timeDataOrBlankTypeRegex = regexp.MustCompile(`^(?:([0-1][0-9]|(2[0-3])):[0-5][0-9]:[0-5][0-9]|)$`)
 
 func (r ValidateTimeDataOrBlankType) Validate() error {
 	if !timeDataOrBlankTypeRegex.MatchString(string(r)) {
@@ -240,7 +240,7 @@ func (r ValidateTimeDataOrBlankType) Validate() error {
 // Must match the pattern (19|20)[0-9][0-9](0[1-9]|1[0-2])(0[1-9]|1[0-9]|2[0-9]|3[01])|
 type DateYYYYMMDDOrBlankType string
 
-var dateYYYYMMDDOrBlankTypeRegex = regexp.MustCompile(`(19|20)[0-9][0-9](0[1-9]|1[0-2])(0[1-9]|1[0-9]|2[0-9]|3[01])|`)
+var dateYYYYMMDDOrBlankTypeRegex = regexp.MustCompile(`^(?:(19|20)[0-9][0-9](0[1-9]|1[0-2])(0[1-9]|1[0-9]|2[0-9]|3[01])|)$`)
 
 func (r DateYYYYMMDDOrBlankType) Validate() error {
 	if !dateYYYYMMDDOrBlankTypeRegex.MatchString(string(r)) {
@@ -252,7 +252,7 @@ func (r DateYYYYMMDDOrBlankType) Validate() error {
 // Must match the pattern (19|20)[0-9][0-9](0[0-9]|1[0-2])(0[0-9]|1[0-9]|2[0-9]|3[01])|
 type DateYYYYMMDDOrBlankTypeDOB string
 
-var dateYYYYMMDDOrBlankTypeDOBRegex = regexp.MustCompile(`(19|20)[0-9][0-9](0[0-9]|1[0-2])(0[0-9]|1[0-9]|2[0-9]|3[01])|`)
+var dateYYYYMMDDOrBlankTypeDOBRegex = regexp.MustCompile(`^(?:(19|20)[0-9][0-9](0[0-9]|1[0-2])(0[0-9]|1[0-9]|2[0-9]|3[01])|)$`)
 
 func (r DateYYYYMMDDOrBlankTypeDOB) Validate() error {
 	if !dateYYYYMMDDOrBlankTypeDOBRegex.MatchString(string(r)) {
@@ -264,7 +264,7 @@ func (r DateYYYYMMDDOrBlankTypeDOB) Validate() error {
 // Must match the pattern (19|20)[0-9][0-9](0[1-9]|1[0-2])(0[1-9]|1[0-9]|2[0-9]|3[01])
 type DateYYYYMMDDType string
 
-var dateYYYYMMDDTypeRegex = regexp.MustCompile(`(19|20)[0-9][0-9](0[1-9]|1[0-2])(0[1-9]|1[0-9]|2[0-9]|3[01])`)
+var dateYYYYMMDDTypeRegex = regexp.MustCompile(`^(19|20)[0-9][0-9](0[1-9]|1[0-2])(0[1-9]|1[0-9]|2[0-9]|3[01])$`)
 
 func (r DateYYYYMMDDType) Validate() error {
 	if !dateYYYYMMDDTypeRegex.MatchString(string(r)) {
@@ -276,7 +276,7 @@ func (r DateYYYYMMDDType) Validate() error {
 // Must match the pattern (19|20)[0-9][0-9]
 type DateYYYYType string
 
-var dateYYYYTypeRegex = regexp.MustCompile(`(19|20)[0-9][0-9]`)
+var dateYYYYTypeRegex = regexp.MustCompile(`^(19|20)[0-9][0-9]$`)
 
 func (r DateYYYYType) Validate() error {
 	if !dateYYYYTypeRegex.MatchString(string(r)) {
