@@ -234,6 +234,16 @@ func (r PartyType) Validate(args ...string) error {
 		return err
 	}
 
+	// Form 8300 allows 00 for an unknown birth month or day, unlike the other
+	// fields of type DateYYYYMMDDOrBlankType. r is a copy, so clearing the field
+	// here only skips the stricter check.
+	if r.IndividualBirthDateText != nil {
+		if fincen.DateYYYYMMDDOrBlankTypeDOB(*r.IndividualBirthDateText).Validate() != nil {
+			return fincen.NewErrValueInvalid("IndividualBirthDateText")
+		}
+		r.IndividualBirthDateText = nil
+	}
+
 	return fincen.Validate(&r, string(r.ActivityPartyTypeCode))
 }
 

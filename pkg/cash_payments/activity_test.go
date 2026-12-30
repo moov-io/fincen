@@ -636,3 +636,24 @@ func TestPartyTypeRulesRun(t *testing.T) {
 		require.ErrorContains(t, party.Validate(), "PartyIdentificationNumberText is a required field (PartyIdentificationType)")
 	})
 }
+
+func TestPartyBirthDateText(t *testing.T) {
+	party := func(date string) PartyType {
+		value := fincen.DateYYYYMMDDOrBlankType(date)
+		return PartyType{
+			ActivityPartyTypeCode:   PartyTransmitterContact,
+			PartyName:               []*PartyNameType{},
+			IndividualBirthDateText: &value,
+		}
+	}
+
+	for _, date := range []string{"", "19750101", "19750000", "19750100", "19750001"} {
+		p := party(date)
+		require.NoError(t, p.Validate(), date)
+		require.Equal(t, fincen.DateYYYYMMDDOrBlankType(date), *p.IndividualBirthDateText, date)
+	}
+
+	for _, date := range []string{"1975", "19751300", "19750132", "x19750101", "197501011"} {
+		require.ErrorContains(t, party(date).Validate(), "IndividualBirthDateText", date)
+	}
+}
