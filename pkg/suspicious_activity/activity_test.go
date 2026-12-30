@@ -630,6 +630,47 @@ func TestElements(t *testing.T) {
 
 		activity.Party = append(activity.Party, &PartyType{ActivityPartyTypeCode: PartyContactOffice})
 		require.Equal(t, "The Party type(financial institution where activity occurred) is a required field", activity.Validate().Error())
+
+		activity.Party = append(activity.Party, &PartyType{ActivityPartyTypeCode: PartyFinancialInstitution})
+		require.Equal(t, "The Party type(subject) is a required field", activity.Validate().Error())
+
+		activity.Party = append(activity.Party, &PartyType{ActivityPartyTypeCode: PartySubject})
+		require.Equal(t, "The ActivityNarrativeInformation has invalid min & max range", activity.Validate().Error())
+
+		for i := 0; i < 6; i++ {
+			activity.ActivityNarrativeInformation = append(activity.ActivityNarrativeInformation, &ActivityNarrativeInformationType{})
+		}
+		require.Equal(t, "The ActivityNarrativeInformation has invalid min & max range", activity.Validate().Error())
+
+		activity.ActivityNarrativeInformation = activity.ActivityNarrativeInformation[:5]
+		require.NotEqual(t, "The ActivityNarrativeInformation has invalid min & max range", activity.Validate().Error())
+
+		for i := 0; i < 99; i++ {
+			activity.ActivityIPAddress = append(activity.ActivityIPAddress, &ActivityIPAddressType{})
+			activity.CyberEventIndicators = append(activity.CyberEventIndicators, &CyberEventIndicatorsType{})
+		}
+		for i := 0; i < 31; i++ {
+			activity.Assets = append(activity.Assets, &AssetsType{})
+		}
+		for i := 0; i < 396; i++ {
+			activity.AssetsAttribute = append(activity.AssetsAttribute, &AssetsAttributeType{})
+		}
+		require.NotContains(t, activity.Validate().Error(), "min & max range")
+
+		activity.ActivityIPAddress = append(activity.ActivityIPAddress, &ActivityIPAddressType{})
+		require.Equal(t, "The ActivityIPAddress has invalid min & max range", activity.Validate().Error())
+		activity.ActivityIPAddress = activity.ActivityIPAddress[:99]
+
+		activity.CyberEventIndicators = append(activity.CyberEventIndicators, &CyberEventIndicatorsType{})
+		require.Equal(t, "The CyberEventIndicators has invalid min & max range", activity.Validate().Error())
+		activity.CyberEventIndicators = activity.CyberEventIndicators[:99]
+
+		activity.Assets = append(activity.Assets, &AssetsType{})
+		require.Equal(t, "The Assets has invalid min & max range", activity.Validate().Error())
+		activity.Assets = activity.Assets[:31]
+
+		activity.AssetsAttribute = append(activity.AssetsAttribute, &AssetsAttributeType{})
+		require.Equal(t, "The AssetsAttribute has invalid min & max range", activity.Validate().Error())
 	})
 
 	t.Run("ActivityAssociationType", func(t *testing.T) {
@@ -658,6 +699,51 @@ func TestElements(t *testing.T) {
 		require.Equal(t, "The Party has invalid value", sample.Validate().Error())
 		sample.ActivityPartyTypeCode = PartySubject
 		require.Equal(t, "The Party has invalid value", sample.Validate().Error())
+
+		sample = PartyType{ActivityPartyTypeCode: PartyBranch}
+		for i := 0; i < 100; i++ {
+			sample.PartyName = append(sample.PartyName, &PartyNameType{})
+			sample.PartyIdentification = append(sample.PartyIdentification, &PartyIdentificationType{})
+		}
+		for i := 0; i < 99; i++ {
+			sample.Address = append(sample.Address, &AddressType{})
+			sample.PhoneNumber = append(sample.PhoneNumber, &PhoneNumberType{})
+			sample.PartyAssociation = append(sample.PartyAssociation, &PartyAssociationType{})
+		}
+		for i := 0; i < 15; i++ {
+			sample.OrganizationClassificationTypeSubtype = append(sample.OrganizationClassificationTypeSubtype, &OrganizationClassificationTypeSubtypeType{})
+		}
+		for i := 0; i < 198; i++ {
+			sample.ElectronicAddress = append(sample.ElectronicAddress, &ElectronicAddressType{})
+		}
+		require.NotContains(t, sample.Validate().Error(), "min & max range")
+
+		sample.PartyName = append(sample.PartyName, &PartyNameType{})
+		require.Equal(t, "The PartyName has invalid min & max range", sample.Validate().Error())
+		sample.PartyName = sample.PartyName[:100]
+
+		sample.Address = append(sample.Address, &AddressType{})
+		require.Equal(t, "The Address has invalid min & max range", sample.Validate().Error())
+		sample.Address = sample.Address[:99]
+
+		sample.PhoneNumber = append(sample.PhoneNumber, &PhoneNumberType{})
+		require.Equal(t, "The PhoneNumber has invalid min & max range", sample.Validate().Error())
+		sample.PhoneNumber = sample.PhoneNumber[:99]
+
+		sample.PartyIdentification = append(sample.PartyIdentification, &PartyIdentificationType{})
+		require.Equal(t, "The PartyIdentification has invalid min & max range", sample.Validate().Error())
+		sample.PartyIdentification = sample.PartyIdentification[:100]
+
+		sample.OrganizationClassificationTypeSubtype = append(sample.OrganizationClassificationTypeSubtype, &OrganizationClassificationTypeSubtypeType{})
+		require.Equal(t, "The OrganizationClassificationTypeSubtype has invalid min & max range", sample.Validate().Error())
+		sample.OrganizationClassificationTypeSubtype = sample.OrganizationClassificationTypeSubtype[:15]
+
+		sample.ElectronicAddress = append(sample.ElectronicAddress, &ElectronicAddressType{})
+		require.Equal(t, "The ElectronicAddress has invalid min & max range", sample.Validate().Error())
+		sample.ElectronicAddress = sample.ElectronicAddress[:198]
+
+		sample.PartyAssociation = append(sample.PartyAssociation, &PartyAssociationType{})
+		require.Equal(t, "The PartyAssociation has invalid min & max range", sample.Validate().Error())
 	})
 
 	t.Run("PartyNameType", func(t *testing.T) {

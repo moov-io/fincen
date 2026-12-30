@@ -160,6 +160,22 @@ func (r ActivityType) Validate(args ...string) error {
 		return fincen.NewErrMinMaxRange("Party type(subject)")
 	}
 
+	if len(r.ActivityNarrativeInformation) < 1 || len(r.ActivityNarrativeInformation) > 5 {
+		return fincen.NewErrMinMaxRange("ActivityNarrativeInformation")
+	}
+	if len(r.ActivityIPAddress) > 99 {
+		return fincen.NewErrMinMaxRange("ActivityIPAddress")
+	}
+	if len(r.CyberEventIndicators) > 99 {
+		return fincen.NewErrMinMaxRange("CyberEventIndicators")
+	}
+	if len(r.Assets) > 31 {
+		return fincen.NewErrMinMaxRange("Assets")
+	}
+	if len(r.AssetsAttribute) > 396 {
+		return fincen.NewErrMinMaxRange("AssetsAttribute")
+	}
+
 	return fincen.Validate(&r)
 }
 
@@ -297,6 +313,28 @@ func (r PartyType) fieldInclusion() error {
 		if len(r.PartyIdentification) > 100 {
 			return fincen.NewErrValueInvalid("PartyIdentification")
 		}
+	}
+
+	if len(r.PartyName) > 100 {
+		return fincen.NewErrMinMaxRange("PartyName")
+	}
+	if len(r.Address) > 99 {
+		return fincen.NewErrMinMaxRange("Address")
+	}
+	if len(r.PhoneNumber) > 99 {
+		return fincen.NewErrMinMaxRange("PhoneNumber")
+	}
+	if len(r.PartyIdentification) > 100 {
+		return fincen.NewErrMinMaxRange("PartyIdentification")
+	}
+	if len(r.OrganizationClassificationTypeSubtype) > 15 {
+		return fincen.NewErrMinMaxRange("OrganizationClassificationTypeSubtype")
+	}
+	if len(r.ElectronicAddress) > 198 {
+		return fincen.NewErrMinMaxRange("ElectronicAddress")
+	}
+	if len(r.PartyAssociation) > 99 {
+		return fincen.NewErrMinMaxRange("PartyAssociation")
 	}
 
 	return nil
