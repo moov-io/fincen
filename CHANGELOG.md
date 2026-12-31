@@ -1,3 +1,15 @@
+## v0.7.1 (Released 2026-12-31)
+
+FIXES
+
+- fix: anchor the date and time patterns of primitive types during validation, while keeping partial Form 8300 birth dates valid (#206)
+- fix: enforce the SAR occurrence limits of the official FinCEN schema during validation (#207)
+
+BUILD
+
+- deps: update `github.com/moov-io/base` to v0.69.4 (#204)
+- deps: update documentation dependencies (#201, #203, #205) and GitHub Actions workflows (#202)
+
 ## v0.7.0 (Released 2026-12-22)
 
 FIXES
