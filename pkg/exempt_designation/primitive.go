@@ -71,7 +71,7 @@ func (r ValidateFederalRegulatorCodeType) Validate() error {
 type EFilingPriorDocumentNumberType string
 
 func (r EFilingPriorDocumentNumberType) Validate() error {
-	reg := regexp.MustCompile(`[0-9]{14}`)
+	reg := regexp.MustCompile(`^\s*[0-9]{14}\s*$`)
 	if !reg.MatchString(string(r)) {
 		return fincen.NewErrValueInvalid("EFilingPriorDocumentNumber")
 	}

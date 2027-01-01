@@ -88,6 +88,15 @@ func TestPrimitives(t *testing.T) {
 
 		sample = "00000000000000"
 		require.NoError(t, sample.Validate())
+
+		// xsd:long ignores the white space around the value
+		for _, value := range []string{"12345678901234", "\n\t12345678901234 "} {
+			require.NoError(t, EFilingPriorDocumentNumberType(value).Validate(), value)
+		}
+
+		for _, value := range []string{"1234567890123", "123456789012345", "x12345678901234", "12345678901234x", "1234567 8901234"} {
+			require.EqualError(t, EFilingPriorDocumentNumberType(value).Validate(), "The EFilingPriorDocumentNumber has invalid value", value)
+		}
 	})
 
 	t.Run("ValidatePartyAccountAssociationCodeType", func(t *testing.T) {
