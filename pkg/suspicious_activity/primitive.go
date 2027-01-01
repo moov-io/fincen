@@ -84,7 +84,7 @@ func (r ValidateFederalRegulatorCodeType) Validate() error {
 // 14-digit numeric
 type EFilingPriorDocumentNumberType string
 
-var eFilingPriorDocumentNumberTypeRegex = regexp.MustCompile(`[0-9]{14}`)
+var eFilingPriorDocumentNumberTypeRegex = regexp.MustCompile(`^\s*[0-9]{14}\s*$`)
 
 func (r EFilingPriorDocumentNumberType) Validate() error {
 	if !eFilingPriorDocumentNumberTypeRegex.MatchString(string(r)) {
